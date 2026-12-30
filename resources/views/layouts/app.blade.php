@@ -24,9 +24,10 @@
 
 <body>
     <div id="app">
-        <nav class="navbar navbar-expand-md shadow-sm sticky-top" style="background-color: #17202A; z-index: 1030;">
-            <div class="container">
-            <a class="navbar-brand" style="color:White;" href="{{ url('/home') }}">
+        <nav class="navbar navbar-expand-md sticky-top" style="background-color: #17202A; z-index: 1030; border-bottom: none; box-shadow: none;">
+            <div class="container-fluid px-4">
+                <a class="navbar-brand d-flex align-items-center" style="color:White; font-weight:700; font-size:1.2rem; letter-spacing:0.5px;" href="{{ url('/home') }}">
+                    <i class="bi bi-droplet-fill" style="color:#3ea8e0; margin-right:7px; font-size:1.1rem;"></i>
                     H2O-LAB
                 </a>
                 <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="{{ __('Toggle navigation') }}">
@@ -136,7 +137,9 @@
                         @else
 
                             <li class="nav-item dropdown">
-                                <a id="navbarDropdown" class="nav-link dropdown-toggle" href="#" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" v-pre>
+                                <a id="navbarDropdown" class="nav-link dropdown-toggle d-flex align-items-center" href="#" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" v-pre>
+                                    <i class="bi bi-person-circle" style="font-size:1.3rem; color:#3ea8e0;"></i>
+                                    <span style="border-left: 1px solid rgba(255,255,255,0.18); height:18px; margin: 0 10px;"></span>
                                     {{ Auth::user()->name }}
                                 </a>
 
