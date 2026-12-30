@@ -31,6 +31,7 @@
                                 <tr class="bg-primary">
                                     <td><b>ID</b></td>
                                     <td><b>Documento</b></td>
+                                    <td><b>Cliente</b></td>
                                     <td><b>Tipo muestra</b></td>
                                     <td><b>Departamento</b></td>
                                     <td><b>Municipio</b></td>
@@ -42,21 +43,23 @@
                                 <tr v-for="Muestra in tomaMuestra">
                                     <th scope="row">@{{ Muestra.id_muestra }}</th>
                                     <td>@{{ Muestra.documento }}</td>
+                                    <td>@{{ Muestra.NombreCompleto }}</td>
                                     <td>@{{ Muestra.tipo_muestra }}</td>
                                     <td>@{{ Muestra.DepNombre }}</td>
                                     <td>@{{ Muestra.CiuNombre }}</td>
                                     <td>
                                         <div class="btn-group">
-                                            <a class="btn btn-primary" v-bind:href="'http://127.0.0.1:8000/tomaMuestras/'+Muestra.id_muestra">
+                                            <a class="btn btn-primary" v-bind:href="'/tomaMuestras/'+Muestra.id_muestra"
+                                               title="Editar muestra" data-toggle="tooltip" data-placement="top">
                                                 <i class="bi bi-pencil-square"></i>
                                             </a>
 
-                                            <a class="btn btn-success" v-bind:href="'http://127.0.0.1:8000/vistaTomaMuestras/'+Muestra.id_muestra">
+                                            <a class="btn btn-success" v-bind:href="'/vistaTomaMuestras/'+Muestra.id_muestra"
+                                               title="Ver detalle de muestra" data-toggle="tooltip" data-placement="top">
                                                 <i class="bi bi-plus-circle"></i>
                                             </a>
                                             <br>
-                                            <!-- Muestra u coulta botón dependiendo de si la muestra ya tiene resultados -->
-                                            <mostrar-btn v-bind:id_muestra="Muestra.id_muestra"></mostrar-btn>
+                                            <mostrar-btn v-bind:id_muestra="Muestra.id_muestra" v-bind:es_admin="{{ auth()->user()->Tipo_usuario == 0 || auth()->user()->Tipo_usuario == 1 ? 'true' : 'false' }}"></mostrar-btn>
 
                                         </div>
 
@@ -65,6 +68,13 @@
                             </tbody>
                         </table>
                     </div>
+                    @if(auth()->user()->Tipo_usuario == 0 || auth()->user()->Tipo_usuario == 1)
+                    <div style="text-align: right; margin-top: 10px;">
+                        <a href="{{ url('/tomaMuestraAgregar') }}" class="btn btn-primary">
+                            <i class="bi bi-plus-circle"></i> Agregar Muestra
+                        </a>
+                    </div>
+                    @endif
                 </div>
             </div>
         </div>

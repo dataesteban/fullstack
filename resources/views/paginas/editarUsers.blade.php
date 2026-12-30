@@ -20,36 +20,37 @@
                    
 
                             <form method="POST" action="{{url('/')}}/users/{{$vari['id']}}">
-                            <input type="hidden" value="0" name="Tipo_usuario">
-
                             @method('PUT')
 
                             @csrf
 <div class="row">
   <div class="col-md-4">
-    <label for="inputEmail4" class="form-label">Nombre Completo</label>
-    <input type="text" class="form-control" id="inputEmail4" for="validationDefault01" id="validationDefault01" name="name" value="{{$vari['name']}}" required>
+    <label class="form-label">Nombre Completo</label>
+    <input type="text" class="form-control" name="name" value="{{$vari['name']}}" required>
   </div>
 
+  <div class="col-md-4">
+    <label class="form-label">Correo Electronico</label>
+    <input type="email" class="form-control" name="email" value="{{$vari['email']}}" required>
+  </div>
 
   <div class="col-md-4">
-    <label for="inputState" class="form-label">Correo Electronico</label>
-   <input  type="email" class="form-control" id="inputPassword4" for="validationDefault01" id="validationDefault01" name ="email" value="{{$vari['email']}}" required>
-</div>
-  <div class="col-md-4">
-    <label for="inputState" class="form-label">Contraseña</label>
-   <input  type="password" class="form-control" id="inputPassword4" for="validationDefault01" id="validationDefault01" name ="contrasena" placeholder="Si deseas cambiar ingresa la contraseña">
-</div>
- 
-<!-- <div class="col-md-4">
-    <label for="inputPassword4" class="form-label">Tipo Usuario</label>
-    <select  name="Tipo_usuario" id="Tipo_usuario" for="validationDefault01" id="validationDefault01" class="form-control" required>
-      <option value="">Seleccione uno...</option>
-      @foreach ($usuario as $tip)
-     <option value="{{ $tip }}"@if($tip == $vari['Tipo_usuario']) selected @endif>{{ $tip }}</option>
-     @endforeach
+    <label class="form-label">Contraseña</label>
+    <input type="password" class="form-control" name="contrasena" placeholder="Si deseas cambiar ingresa la contraseña">
+  </div>
+
+  @if(auth()->user()->Tipo_usuario == 0)
+  <div class="col-md-4" style="margin-top:2%;">
+    <label class="form-label">Rol</label>
+    <select name="Tipo_usuario" class="form-control" required>
+      <option value="0" @if($vari['Tipo_usuario'] == 0) selected @endif>Admin</option>
+      <option value="1" @if($vari['Tipo_usuario'] == 1) selected @endif>AdminSecundario</option>
+      <option value="2" @if($vari['Tipo_usuario'] == 2) selected @endif>Administrativo</option>
     </select>
-  </div> -->
+  </div>
+  @else
+    <input type="hidden" name="Tipo_usuario" value="{{$vari['Tipo_usuario']}}">
+  @endif
 
  
   <div class="col-7" style="margin-top:4%;">

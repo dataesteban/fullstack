@@ -24,7 +24,7 @@
 
 <body>
     <div id="app">
-        <nav class="navbar navbar-expand-md shadow-sm" style="background-color:  #17202A;">
+        <nav class="navbar navbar-expand-md shadow-sm sticky-top" style="background-color: #17202A; z-index: 1030;">
             <div class="container">
             <a class="navbar-brand" style="color:White;" href="{{ url('/home') }}">
                     H2O-LAB
@@ -41,43 +41,68 @@
                                 <div class="collapse navbar-collapse" id="navbarSupportedContent">
                                     <!-- Left Side Of Navbar -->
                                     <ul class="navbar-nav mr-auto">
+
+                                        @if(auth()->user()->Tipo_usuario == 0 || auth()->user()->Tipo_usuario == 1)
                                         <li class="nav-item dropdown">
                                             <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                                 CLIENTES
-                                                    </a>
-                                                        <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
-                
-                                                    <a class="dropdown-item"  href="{{url('/usuario_cliente')}}"><i class="bi bi-cloud-plus">{{ __('Listar Clientes')}}</i></a>
-                                                </div>
-                                            </li>
-                                            <li class="nav-item dropdown">
+                                            </a>
+                                            <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
+                                                <a class="dropdown-item" href="{{url('/usuario_cliente')}}"><i class="bi bi-cloud-plus"> {{ __('Listar Clientes')}}</i></a>
+                                            </div>
+                                        </li>
+                                        @endif
+
+                                        @if(auth()->user()->Tipo_usuario == 0 || auth()->user()->Tipo_usuario == 1)
+                                        <li class="nav-item dropdown">
                                             <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                                 USUARIO DEL SISTEMA
-                                                    </a>
-                                                        <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
-                
-                                                    <a class="dropdown-item"  href="{{url('/users')}}"><i class="bi bi-cloud-plus">{{ __('Listar Usuario Del Sistema')}}</i></a>
-                                                </div>
-                                            </li>
-                                            <li class="nav-item dropdown">
+                                            </a>
+                                            <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
+                                                <a class="dropdown-item" href="{{url('/users')}}"><i class="bi bi-cloud-plus"> {{ __('Listar Usuario Del Sistema')}}</i></a>
+                                            </div>
+                                        </li>
+                                        @endif
+
+                                        <li class="nav-item dropdown">
                                             <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                                 RESULTADO
-                                                    </a>
-                                                        <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
-                
-                                                    <a class="dropdown-item" href="{{url('/resultado')}}"><i class="bi bi-cloud-plus">{{ __('Listar Resultado')}}</i></a>
-                                                </div>
-                                            </li>
-                                            <li class="nav-item dropdown">
+                                            </a>
+                                            <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
+                                                <a class="dropdown-item" href="{{url('/resultado')}}"><i class="bi bi-cloud-plus"> {{ __('Listar Resultado')}}</i></a>
+                                            </div>
+                                        </li>
+
+                                        <li class="nav-item dropdown">
                                             <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                                 MUESTRA
-                                                    </a>
-                                                        <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
-                
-                                                    <a class="dropdown-item" href="{{url('/tomaMuestras')}}"><i class="bi bi-cloud-plus">Listar Muestras</i></a>
-                                                    <a class="dropdown-item" href="{{url('/tomaMuestraAgregar')}}"><i class="bi bi-cloud-plus">Agregar Muestra</i></a>
-                                                </div>
-                                            </li>
+                                            </a>
+                                            <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
+                                                <a class="dropdown-item" href="{{url('/tomaMuestras')}}"><i class="bi bi-cloud-plus"> Listar Muestras</i></a>
+                                                @if(auth()->user()->Tipo_usuario == 0 || auth()->user()->Tipo_usuario == 1)
+                                                <a class="dropdown-item" href="{{url('/tomaMuestraAgregar')}}"><i class="bi bi-cloud-plus"> Agregar Muestra</i></a>
+                                                @endif
+                                            </div>
+                                        </li>
+
+                                        @if(auth()->user()->Tipo_usuario == 0 || auth()->user()->Tipo_usuario == 1)
+                                        <li class="nav-item dropdown">
+                                            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                PARÁMETROS
+                                            </a>
+                                            <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
+                                                <a class="dropdown-item" href="{{url('/parametro')}}"><i class="bi bi-cloud-plus"> Listar Parámetros</i></a>
+                                            </div>
+                                        </li>
+                                        <li class="nav-item dropdown">
+                                            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                ENCARGADOS
+                                            </a>
+                                            <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
+                                                <a class="dropdown-item" href="{{url('/encargado_muestra')}}"><i class="bi bi-cloud-plus"> Listar Encargados</i></a>
+                                            </div>
+                                        </li>
+                                        @endif
                                             
                                         <li class="nav-item dropdown">
                                             <!-- <a class="nav-link dropdown-toggle bi bi-arrow-right-circle-fill" data-toggle="dropdown" href="#" id="navbarDropdownMenuLink" role="button" aria-haspopup="true" aria-expanded="false">TOMAS</a> -->
@@ -149,7 +174,58 @@
                 @yield('content')
             </main>
         @endguest
+
+        @auth
+            @if(Auth::user()->estado == 0)
+            <div id="sidenav" style="
+                position: fixed;
+                top: 50%;
+                right: 0;
+                transform: translateY(-50%);
+                background-color: #17202A;
+                border-radius: 8px 0 0 8px;
+                padding: 10px 8px;
+                z-index: 1020;
+                display: flex;
+                flex-direction: column;
+                gap: 6px;
+                box-shadow: -2px 0 8px rgba(0,0,0,0.3);
+            ">
+                <a href="{{ url('/home') }}" data-toggle="tooltip" data-placement="left" title="Inicio" style="color:white; text-align:center; text-decoration:none;">
+                    <i class="bi bi-house-fill" style="font-size:22px;"></i>
+                </a>
+                <hr style="border-color:#ffffff33; margin:4px 0;">
+                @if(auth()->user()->Tipo_usuario == 0 || auth()->user()->Tipo_usuario == 1)
+                <a href="{{ url('/usuario_cliente') }}" data-toggle="tooltip" data-placement="left" title="Clientes" style="color:white; text-align:center; text-decoration:none;">
+                    <i class="bi bi-people-fill" style="font-size:22px;"></i>
+                </a>
+                @endif
+                <a href="{{ url('/tomaMuestras') }}" data-toggle="tooltip" data-placement="left" title="Muestras" style="color:white; text-align:center; text-decoration:none;">
+                    <i class="bi bi-droplet-fill" style="font-size:22px;"></i>
+                </a>
+                <a href="{{ url('/resultado') }}" data-toggle="tooltip" data-placement="left" title="Resultados" style="color:white; text-align:center; text-decoration:none;">
+                    <i class="bi bi-bar-chart-fill" style="font-size:22px;"></i>
+                </a>
+                @if(auth()->user()->Tipo_usuario == 0 || auth()->user()->Tipo_usuario == 1)
+                <a href="{{ url('/parametro') }}" data-toggle="tooltip" data-placement="left" title="Parámetros" style="color:white; text-align:center; text-decoration:none;">
+                    <i class="bi bi-sliders" style="font-size:22px;"></i>
+                </a>
+                <a href="{{ url('/encargado_muestra') }}" data-toggle="tooltip" data-placement="left" title="Encargados" style="color:white; text-align:center; text-decoration:none;">
+                    <i class="bi bi-person-badge-fill" style="font-size:22px;"></i>
+                </a>
+                <a href="{{ url('/users') }}" data-toggle="tooltip" data-placement="left" title="Usuarios del Sistema" style="color:white; text-align:center; text-decoration:none;">
+                    <i class="bi bi-shield-lock-fill" style="font-size:22px;"></i>
+                </a>
+                @endif
+            </div>
+            @endif
+        @endauth
     </div>
+    <script>
+        $(function () {
+            $('[data-toggle="tooltip"]').tooltip();
+        });
+    </script>
 </body>
 
 </html>

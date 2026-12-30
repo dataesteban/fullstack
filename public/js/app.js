@@ -49801,18 +49801,18 @@ Vue.component('example-component', __webpack_require__(/*! ./components/ExampleC
  */
 
 Vue.component('mostrar-btn', {
-  props: ['id_muestra'],
+  props: ['id_muestra', 'es_admin'],
   data: function data() {
     return {
       respuesta_consulta: 0
     };
   },
-  template: "\n     <div>\n \n         <div v-if=\"respuesta_consulta == 0\">\n            <a class=\"btn btn-danger\" v-on:click=\"eliminarMuestra(Muestra.id_muestra)\">\n                <i class=\"bi bi-trash\"></i>\n            </a>\n            <a \n            class=\"btn btn-secondary\" :href=\"'http://127.0.0.1:8000/registro_resultado_muestra/'+id_muestra\">\n                <i class=\"bi bi-clipboard-plus\"></i>\n            </a>\n         \n         </div>\n\n         \n \n     </div>\n     ",
+  template: "\n     <div>\n \n         <div v-if=\"respuesta_consulta == 0\">\n            <a v-if=\"es_admin === 'true'\" class=\"btn btn-danger\" v-on:click=\"eliminarMuestra(id_muestra)\" title=\"Eliminar muestra\">\n                <i class=\"bi bi-trash\"></i>\n            </a>\n            <a\n            class=\"btn btn-secondary\" :href=\"'/registro_resultado_muestra/'+id_muestra\" title=\"Registrar resultado\">\n                <i class=\"bi bi-clipboard-plus\"></i>\n            </a>\n         \n         </div>\n\n         \n \n     </div>\n     ",
   methods: {
     consultarResultado_c: function consultarResultado_c(id_muestra) {
       var _this = this;
 
-      axios.get('http://127.0.0.1:8000/consultarResultado/' + id_muestra).then(function (respuesta) {
+      axios.get('/consultarResultado/' + id_muestra).then(function (respuesta) {
         console.log("respuesta.data: " + respuesta.data);
         _this.respuesta_consulta = respuesta.data;
       });
@@ -49835,7 +49835,7 @@ var app = new Vue({
     respuesta_consulta: 0,
     index: '',
     id_unidad: 0
-  }, _defineProperty(_data, "contador", 0), _defineProperty(_data, "unidad", []), _defineProperty(_data, "textoUsuario", ''), _defineProperty(_data, "textoEncargado", ''), _defineProperty(_data, "encargado_muestra", []), _defineProperty(_data, "usuario_cliente", []), _defineProperty(_data, "textoParametro", ''), _defineProperty(_data, "parametro", []), _defineProperty(_data, "textoAnalisis", ''), _defineProperty(_data, "analisis", []), _defineProperty(_data, "textoUsers", ''), _defineProperty(_data, "users", []), _defineProperty(_data, "textoResultado", ''), _defineProperty(_data, "resultado", []), _data),
+  }, _defineProperty(_data, "contador", 0), _defineProperty(_data, "unidad", []), _defineProperty(_data, "textoUsuario", ''), _defineProperty(_data, "textoEncargado", ''), _defineProperty(_data, "encargado_muestra", []), _defineProperty(_data, "usuario_cliente", []), _defineProperty(_data, "textoParametro", ''), _defineProperty(_data, "parametro", []), _defineProperty(_data, "textoAnalisis", ''), _defineProperty(_data, "analisis", []), _defineProperty(_data, "textoUsers", ''), _defineProperty(_data, "users", []), _defineProperty(_data, "textoResultado", ''), _defineProperty(_data, "resultado", []), _defineProperty(_data, "docMuestra", ''), _defineProperty(_data, "nombreClienteMuestra", ''), _data),
   methods: {
     counsultarDepartamentos: function counsultarDepartamentos() {
       var _this2 = this;
@@ -49863,31 +49863,39 @@ var app = new Vue({
       var eliminar = confirm("Hey we enserio quieres eliminarme ;(");
 
       if (eliminar == true) {
-        axios["delete"]('http://127.0.0.1:8000/tomaMuestras/' + id_muestra).then(function (respuesta) {
+        axios["delete"]('/tomaMuestras/' + id_muestra).then(function (respuesta) {
           console.log(respuesta);
-          console.log('respuesta');
           window.location.href = "/tomaMuestras";
         });
       }
     },
-    buscarMuestra: function buscarMuestra() {
+    buscarClienteMuestra: function buscarClienteMuestra() {
       var _this5 = this;
+
+      if (this.docMuestra) {
+        axios.get('/clientePorDocumento/' + this.docMuestra).then(function (respuesta) {
+          _this5.nombreClienteMuestra = respuesta.data.NombreCompleto || 'Cliente no encontrado';
+        });
+      }
+    },
+    buscarMuestra: function buscarMuestra() {
+      var _this6 = this;
 
       if (this.textoMuestra.length > 0) {
         axios.get('/buscarMuestra/' + this.textoMuestra).then(function (respuesta) {
-          _this5.tomaMuestra = respuesta.data;
+          _this6.tomaMuestra = respuesta.data;
         });
       } else {
         axios.get('/buscarMuestra/-').then(function (respuesta) {
-          _this5.tomaMuestra = respuesta.data;
+          _this6.tomaMuestra = respuesta.data;
         });
       }
     },
     arregloNombreUnidad: function arregloNombreUnidad() {
-      var _this6 = this;
+      var _this7 = this;
 
-      axios.get('http://127.0.0.1:8000/unidad/').then(function (respuesta) {
-        _this6.unidad = respuesta.data;
+      axios.get('/unidad/').then(function (respuesta) {
+        _this7.unidad = respuesta.data;
       });
       this.contador = this.contador + 1;
     },
@@ -49895,9 +49903,8 @@ var app = new Vue({
       var eliminar = confirm("Desea Eliminar Este Registro?");
 
       if (eliminar == true) {
-        axios["delete"]('http://127.0.0.1:8000/encargado_muestra/' + id_encargado).then(function (respuesta) {
-          console.log(respuesta);
-          window.location.href = "http://127.0.0.1:8000/encargado_muestra/";
+        axios["delete"]('/encargado_muestra/' + id_encargado).then(function (respuesta) {
+          window.location.href = "/encargado_muestra/";
         });
       }
     },
@@ -49905,19 +49912,30 @@ var app = new Vue({
       var eliminar = confirm("Desea Eliminar Este Registro?");
 
       if (eliminar == true) {
-        axios["delete"]('http://127.0.0.1:8000/usuario_cliente/' + idCliente).then(function (respuesta) {
-          console.log(respuesta);
-          window.location.href = "http://127.0.0.1:8000/usuario_cliente/";
+        axios["delete"]('/usuario_cliente/' + idCliente).then(function (respuesta) {
+          window.location.href = "/usuario_cliente/";
         });
       }
     },
     desactivar: function desactivar(idCliente) {
-      var eliminar = confirm("Desea Deshabilitar Este Usuario?");
+      var confirmar = confirm("Desea Deshabilitar Este Usuario?");
 
-      if (eliminar == true) {
-        axios.post('http://127.0.0.1:8000/desactivar/' + idCliente).then(function (respuesta) {
-          console.log(respuesta);
-          window.location.href = "http://127.0.0.1:8000/users/";
+      if (confirmar == true) {
+        axios.post('/desactivar/' + idCliente).then(function (respuesta) {
+          window.location.href = "/users/";
+        })["catch"](function (error) {
+          alert(error.response.data.error);
+        });
+      }
+    },
+    activar: function activar(idCliente) {
+      var confirmar = confirm("Desea Habilitar Este Usuario?");
+
+      if (confirmar == true) {
+        axios.post('/desactivar/' + idCliente).then(function (respuesta) {
+          window.location.href = "/users/";
+        })["catch"](function (error) {
+          alert(error.response.data.error);
         });
       }
     },
@@ -49925,9 +49943,8 @@ var app = new Vue({
       var eliminar = confirm("Desea Eliminar Este Registro?");
 
       if (eliminar == true) {
-        axios["delete"]('http://127.0.0.1:8000/parametro/' + id_parametro).then(function (respuesta) {
-          console.log(respuesta);
-          window.location.href = "http://127.0.0.1:8000/parametro/";
+        axios["delete"]('/parametro/' + id_parametro).then(function (respuesta) {
+          window.location.href = "/parametro/";
         });
       }
     },
@@ -49935,9 +49952,8 @@ var app = new Vue({
       var eliminar = confirm("Desea Eliminar Este Registro?");
 
       if (eliminar == true) {
-        axios["delete"]('http://127.0.0.1:8000/analisis/' + id_analisis).then(function (respuesta) {
-          console.log(respuesta);
-          window.location.href = "http://127.0.0.1:8000/analisis/";
+        axios["delete"]('/analisis/' + id_analisis).then(function (respuesta) {
+          window.location.href = "/analisis/";
         });
       }
     },
@@ -49945,9 +49961,10 @@ var app = new Vue({
       var eliminar = confirm("Desea Eliminar Este Registro?");
 
       if (eliminar == true) {
-        axios["delete"]('http://127.0.0.1:8000/users/' + id).then(function (respuesta) {
-          console.log(respuesta);
-          window.location.href = "http://127.0.0.1:8000/users/";
+        axios["delete"]('/users/' + id).then(function (respuesta) {
+          window.location.href = "/users/";
+        })["catch"](function (error) {
+          alert(error.response.data.error);
         });
       }
     },
@@ -49955,93 +49972,86 @@ var app = new Vue({
       var eliminar = confirm("Desea Eliminar Este Registro?");
 
       if (eliminar == true) {
-        axios["delete"]('http://127.0.0.1:8000/resultado/' + id_resultado).then(function (respuesta) {
-          console.log(respuesta);
-          window.location.href = "http://127.0.0.1:8000/resultado/";
+        axios["delete"]('/resultado/' + id_resultado).then(function (respuesta) {
+          window.location.href = "/resultado/";
         });
       }
     },
     buscarResultado: function buscarResultado() {
-      var _this7 = this;
+      var _this8 = this;
 
       if (this.textoResultado.length > 0) {
-        axios.get('http://127.0.0.1:8000/resultadoBuscar/' + this.textoResultado).then(function (respuesta) {
-          _this7.resultado = respuesta.data;
-          console.log(_this7.resultado);
+        axios.get('/resultadoBuscar/' + this.textoResultado).then(function (respuesta) {
+          _this8.resultado = respuesta.data;
         });
       } else {
-        axios.get('http://127.0.0.1:8000/resultadoBuscar/-').then(function (respuesta) {
-          _this7.resultado = respuesta.data;
+        axios.get('/resultadoBuscar/-').then(function (respuesta) {
+          _this8.resultado = respuesta.data;
         });
       }
     },
     buscarUsers: function buscarUsers() {
-      var _this8 = this;
+      var _this9 = this;
 
       if (this.textoUsers.length > 0) {
-        axios.get('http://127.0.0.1:8000/usersBuscar/' + this.textoUsers).then(function (respuesta) {
-          _this8.users = respuesta.data;
-          console.log(_this8.users);
+        axios.get('/usersBuscar/' + this.textoUsers).then(function (respuesta) {
+          _this9.users = respuesta.data;
         });
       } else {
-        axios.get('http://127.0.0.1:8000/usersBuscar/-').then(function (respuesta) {
-          _this8.users = respuesta.data;
+        axios.get('/usersBuscar/-').then(function (respuesta) {
+          _this9.users = respuesta.data;
         });
       }
     },
     buscarAnalisis: function buscarAnalisis() {
-      var _this9 = this;
+      var _this10 = this;
 
       if (this.textoAnalisis.length > 0) {
-        axios.get('http://127.0.0.1:8000/analisisBuscar/' + this.textoAnalisis).then(function (respuesta) {
-          _this9.analisis = respuesta.data;
-          console.log(_this9.analisis);
+        axios.get('/analisisBuscar/' + this.textoAnalisis).then(function (respuesta) {
+          _this10.analisis = respuesta.data;
         });
       } else {
-        axios.get('http://127.0.0.1:8000/analisisBuscar/-').then(function (respuesta) {
-          _this9.analisis = respuesta.data;
+        axios.get('/analisisBuscar/-').then(function (respuesta) {
+          _this10.analisis = respuesta.data;
         });
       }
     },
     buscarParametro: function buscarParametro() {
-      var _this10 = this;
+      var _this11 = this;
 
       if (this.textoParametro.length > 0) {
-        axios.get('http://127.0.0.1:8000/parametroBuscar/' + this.textoParametro).then(function (respuesta) {
-          _this10.parametro = respuesta.data;
-          console.log(_this10.parametro);
+        axios.get('/parametroBuscar/' + this.textoParametro).then(function (respuesta) {
+          _this11.parametro = respuesta.data;
         });
       } else {
-        axios.get('http://127.0.0.1:8000/parametroBuscar/-').then(function (respuesta) {
-          _this10.parametro = respuesta.data;
+        axios.get('/parametroBuscar/-').then(function (respuesta) {
+          _this11.parametro = respuesta.data;
         });
       }
     },
     buscarEncargado: function buscarEncargado() {
-      var _this11 = this;
+      var _this12 = this;
 
       if (this.textoEncargado.length > 0) {
-        axios.get('http://127.0.0.1:8000/encargado_muestraBuscar/' + this.textoEncargado).then(function (respuesta) {
-          _this11.encargado_muestra = respuesta.data;
-          console.log(_this11.encargado_muestra);
+        axios.get('/encargado_muestraBuscar/' + this.textoEncargado).then(function (respuesta) {
+          _this12.encargado_muestra = respuesta.data;
         });
       } else {
-        axios.get('http://127.0.0.1:8000/encargado_muestraBuscar/-').then(function (respuesta) {
-          _this11.encargado_muestra = respuesta.data;
+        axios.get('/encargado_muestraBuscar/-').then(function (respuesta) {
+          _this12.encargado_muestra = respuesta.data;
         });
       }
     },
     buscarUsuario: function buscarUsuario() {
-      var _this12 = this;
+      var _this13 = this;
 
       if (this.textoUsuario.length > 0) {
-        axios.get('http://127.0.0.1:8000/usuario_clienteBuscar/' + this.textoUsuario).then(function (respuesta) {
-          _this12.usuario_cliente = respuesta.data;
-          console.log(_this12.usuario_cliente);
+        axios.get('/usuario_clienteBuscar/' + this.textoUsuario).then(function (respuesta) {
+          _this13.usuario_cliente = respuesta.data;
         });
       } else {
-        axios.get('http://127.0.0.1:8000/usuario_clienteBuscar/-').then(function (respuesta) {
-          _this12.usuario_cliente = respuesta.data;
+        axios.get('/usuario_clienteBuscar/-').then(function (respuesta) {
+          _this13.usuario_cliente = respuesta.data;
         });
       }
     }
@@ -50194,8 +50204,8 @@ __webpack_require__.r(__webpack_exports__);
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-__webpack_require__(/*! C:\xampp\htdocs\fullstack\resources\js\app.js */"./resources/js/app.js");
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\fullstack\resources\sass\app.scss */"./resources/sass/app.scss");
+__webpack_require__(/*! C:\PREst\fullstack\resources\js\app.js */"./resources/js/app.js");
+module.exports = __webpack_require__(/*! C:\PREst\fullstack\resources\sass\app.scss */"./resources/sass/app.scss");
 
 
 /***/ })

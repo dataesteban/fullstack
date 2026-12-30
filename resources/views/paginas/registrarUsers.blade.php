@@ -10,7 +10,6 @@
                 <div class="card-body">
                     <form method="POST" action="{{ route('register') }}">
                         @csrf
-                        <input type="hidden" value="0" name="Tipo_usuario">
                         <div class="form-group row">
                             <label for="name" class="col-md-4 col-form-label text-md-right">{{ __('Nombre') }}</label>
 
@@ -35,18 +34,19 @@
                             </div>
                         </div>
 
-                        <!-- <div class="form-group row">
-                            <label for="name"  class="col-md-4 text-md-right">{{ __('Tipo Usuario') }}</label>
-                            <div class="col-md-6" >
-                            <select  name="Tipo_usuario" class="form-control">
-                                <option value="">Seleccione una opcion..</option>     
-                                <option value="Aprendiz">Aprendiz</option>    
-                                <option value="Instructor">Instructor</option>    
-                            </select>
-
-                               
+                        <div class="form-group row">
+                            <label for="Tipo_usuario" class="col-md-4 text-md-right">{{ __('Rol') }}</label>
+                            <div class="col-md-6">
+                                <select name="Tipo_usuario" class="form-control" required>
+                                    <option value="">Seleccione un rol...</option>
+                                    @if(auth()->user()->Tipo_usuario == 0)
+                                    <option value="0">Admin</option>
+                                    @endif
+                                    <option value="1">AdminSecundario</option>
+                                    <option value="2">Administrativo</option>
+                                </select>
                             </div>
-                        </div> -->
+                        </div>
 
                         <div class="form-group row">
                             <label for="password" class="col-md-4 col-form-label text-md-right">{{ __('Contraseña') }}</label>

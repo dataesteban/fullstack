@@ -37,7 +37,7 @@
 
                                         <div class="col-md-4 mb-3">
                                             <label for="NombreCompleto">Nombre del Cliente:</label>
-                                            <input type="text" class="form-control" id="NombreCompleto" name="NombreCompleto" value="{{ $Muestra['NombreCompleto'] }}">
+                                            <input type="text" class="form-control" id="NombreCompleto" name="NombreCompleto" value="{{ $NombreCliente }}">
                                         </div>
 
                                         <div class="col-md-4 mb-3">

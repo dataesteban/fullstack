@@ -20,12 +20,12 @@
                             </div>
                             <div class="col-md-4 mb-3">
                                 <label for="documento"><b>Documento:</b></label>
-                                <input type="number" class="form-control" id="documento" name="documento" value="" required>
+                                <input type="number" class="form-control" id="documento" name="documento" value="" v-model="docMuestra" v-on:blur="buscarClienteMuestra()" required>
                             </div>
 
                             <div class="col-md-4 mb-3">
-                                    <label for="NombreCompleto">Nombre Cliente:</label>
-                                    <input type="text" class="form-control" id="NombreCompleto" name="NombreCompleto" required>
+                                <label for="NombreCompleto">Nombre Cliente:</label>
+                                <input type="text" class="form-control" id="NombreCompleto" v-model="nombreClienteMuestra" placeholder="Se llena al ingresar el documento" readonly>
                             </div>
 
                             <div class="col-md-4 mb-3">

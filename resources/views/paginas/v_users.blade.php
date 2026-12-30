@@ -44,7 +44,7 @@
                             <td>
                             <div class="btn-group">
                                 <a class="btn btn-success"
-                                v-bind:href="'http://127.0.0.1:8000/users/'+vari.id">
+                                v-bind:href="'/users/'+vari.id">
                                 <i class="bi bi-pencil-square"></i>
                             </a>
                             <br>
@@ -54,17 +54,15 @@
                                 
                             </a>
                             <div v-if="vari.estado ==0">
-                                <a class="btn btn-info" href="#"
+                                <a class="btn btn-warning" href="#"
                                 v-on:click="desactivar(vari.id)">
                                     <i class="bi bi-archive-fill"></i>
-                                    
                                 </a>
                             </div>
                             <div v-if="vari.estado ==1">
-                                <a class="btn btn-info" href="#"
-                                v-on:click="desactivar(vari.id)">
+                                <a class="btn btn-success" href="#"
+                                v-on:click="activar(vari.id)">
                                     <i class="bi bi-check-square-fill"></i>
-                                    
                                 </a>
                             </div>
 

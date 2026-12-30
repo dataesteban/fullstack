@@ -46,7 +46,7 @@
                             <td>
                             <div class="btn-group">
                                 <a class="btn btn-success"
-                                v-bind:href="'http://127.0.0.1:8000/encargado_muestra/'+encargado.id_encargado">
+                                v-bind:href="'/encargado_muestra/'+encargado.id_encargado">
                                 <i class="bi bi-pencil-square"></i>
                             </a>
                             

@@ -39,18 +39,17 @@
                             <td>@{{ con.id_muestra}}</td>
                     		<td>@{{ con.punto_muestreo }}</td>
                             <td>
-                             <a class="btn btn-primary"
-                                v-bind:href="'http://127.0.0.1:8000/resultadoVerMas/'+con.id_muestra" v-bind:click="imprimirDepartamento">
+                             <a class="btn btn-primary" data-toggle="tooltip" data-placement="top" title="Ver detalle"
+                                v-bind:href="'/resultadoVerMas/'+con.id_muestra">
                                 <i class="bi bi-eye"></i>
                             </a>
-                                <a class="btn btn-success"
-                                v-bind:href="'http://127.0.0.1:8000/resultado/'+con.id_muestra">
+                            <a class="btn btn-success" data-toggle="tooltip" data-placement="top" title="Editar resultado"
+                                v-bind:href="'/resultado/'+con.id_muestra">
                                 <i class="bi bi-pencil-square"></i>
                             </a>
-                            <a class="btn btn-danger" href="#"
+                            <a class="btn btn-danger" href="#" data-toggle="tooltip" data-placement="top" title="Eliminar resultado"
                             v-on:click="eliminarResultado(con.id_resultado)">
                                 <i class="bi bi-trash"></i>
-                                
                             </a>
                             </td>
                         </tr>

@@ -57,6 +57,7 @@ Route::view('/registrarUsuario_cliente', 'paginas.registrarUsuario_cliente');
 
 Route::resource('/usuario_cliente', 'usuario_clienteController');
 Route::get('/usuario_clienteBuscar/{cadena}', 'usuario_clienteController@buscarUsuario');
+Route::get('/clientePorDocumento/{documento}', 'usuario_clienteController@buscarPorDocumento');
 
 Route::post('/register', 'UsersController@store');
 Route::post('/desactivar/{id}', 'UsersController@deshabilitar');

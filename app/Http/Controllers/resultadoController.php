@@ -60,6 +60,10 @@ class resultadoController extends Controller
         $resultado = resultadoModel::where("resultado.id_muestra", $id_muestra)->get();
         $muestra = muestrasModel::where("id_muestra", $id_muestra)->get();
 
+        if(count($resultado) == 0 || count($muestra) == 0){
+            return view("paginas.resultadoVerMas", array("estatus"=>404));
+        }
+
         $depa = $muestra[0]['id_departamento'];
         $mun = $muestra[0]['id_municipio'];
         $enc = $resultado[0]['id_encargado'];
@@ -67,18 +71,18 @@ class resultadoController extends Controller
         $municipio = MunicipioModel::where('id_municipio', $mun)->get();
         $departamento = DepartamentoModel::where('id_departamento', $depa)->get();
         $users = usersModel::where('id', $enc)->get();
-        $name = $users[0]['name'];
-        $DepNombre = $departamento[0]['DepNombre'];
-        $CiuNombre = $municipio[0]['CiuNombre'];
+        $cliente = usuario_clienteModel::where('documento', $muestra[0]['documento'])->get();
 
-        if(count($resultado)!=0){
-            return view("paginas.resultadoVerMas", array("resultado"=>$resultado), array("muestra"=>$muestra))
+        $name = isset($users[0]) ? $users[0]['name'] : 'Sin encargado';
+        $DepNombre = isset($departamento[0]) ? $departamento[0]['DepNombre'] : '';
+        $CiuNombre = isset($municipio[0]) ? $municipio[0]['CiuNombre'] : '';
+        $nombreCliente = isset($cliente[0]) ? $cliente[0]['NombreCompleto'] : 'Sin cliente';
+
+        return view("paginas.resultadoVerMas", array("resultado"=>$resultado), array("muestra"=>$muestra))
             ->with('name', $name)
             ->with('depa', $DepNombre)
-            ->with('mun', $CiuNombre);
-        }else{
-            return view("paginas.resultadoVerMas", array("estatus"=>404));
-        }
+            ->with('mun', $CiuNombre)
+            ->with('nombreCliente', $nombreCliente);
     }
 
     public function update($id_resultado, Request $request){
@@ -131,16 +135,16 @@ class resultadoController extends Controller
             // $resultado = resultadoModel::get();
             $resultado = resultadoModel::join('muestra', 'resultado.id_muestra', '=', 'muestra.id_muestra')
             ->select('resultado.id_resultado','resultado.id_muestra', 'resultado.fecha_resultado', 'muestra.punto_muestreo', 'muestra.documento')
-            ->distinct()->orderBy('resultado.created_at','desc')->get();
+            ->orderBy('resultado.id_resultado','desc')->get();
             
             
             return $resultado;
 
         }else{
-            $resultado=resultadoModel::where('documento', 'LIKE', '%'.$textoResultado.'%')
+            $resultado=resultadoModel::where('muestra.documento', 'LIKE', '%'.$textoResultado.'%')
             ->join('muestra', 'resultado.id_muestra', '=', 'muestra.id_muestra')
-            ->select('resultado.id_muestra', 'resultado.fecha_resultado', 'muestra.punto_muestreo', 'muestra.documento')
-            ->distinct()->orderBy('resultado.created_at','desc')->get();
+            ->select('resultado.id_resultado', 'resultado.id_muestra', 'resultado.fecha_resultado', 'muestra.punto_muestreo', 'muestra.documento')
+            ->orderBy('resultado.id_resultado','desc')->get();
 
 
             

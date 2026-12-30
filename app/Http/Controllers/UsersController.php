@@ -9,28 +9,32 @@ use App\usersModel;
 class usersController extends Controller
 {
     public function index(){
-
+        if (auth()->user()->Tipo_usuario != 0 && auth()->user()->Tipo_usuario != 1) {
+            return redirect('/home');
+        }
         $users = usersModel::all();
-        // dd($usuario_sistema);
         return view("paginas.v_users", array("users"=>$users));
     }
 
     public function show($id){
 
         $users = usersModel::where("id", $id)->get();
-        
+
         if(count($users)!=0){
 
-            $Tipo_usuario = array(
+            if ($users[0]['Tipo_usuario'] == 0 && auth()->user()->Tipo_usuario != 0) {
+                return redirect('/users')->with('error', 'No tienes acceso para editar al Administrador.');
+            }
 
-                "Aprendiz", "Instructor"
-            );            
+            $Tipo_usuario = array(
+                "Admin", "AdminSecundario"
+            );
 
             return view("paginas.editarUsers", array(
-                
+
                 "users"    =>  $users,
                 "usuario"    => $Tipo_usuario
-            
+
             ));
             
 
@@ -43,12 +47,14 @@ class usersController extends Controller
 
     public function update($id, Request $request){
         $datos = array(
-            
-            "name"                  => $request->input("name"),
-            "email"                 => $request->input("email"),
-            "password"          => Hash::make($request->input("contrasena"))
-    
+            "name"          => $request->input("name"),
+            "email"         => $request->input("email"),
+            "Tipo_usuario"  => $request->input("Tipo_usuario"),
         );
+
+        if ($request->input("contrasena")) {
+            $datos["password"] = Hash::make($request->input("contrasena"));
+        }
 
         if(!empty($datos)){
             $users = usersModel::where('id', $id)->update($datos);
@@ -57,14 +63,22 @@ class usersController extends Controller
     }
     public function deshabilitar($id){
         $users = usersModel::where("id", $id)->get();
+        if (count($users) == 0) {
+            return response()->json(["error" => "Usuario no encontrado."], 404);
+        }
+        if (auth()->id() == $id) {
+            return response()->json(["error" => "No puedes deshabilitar tu propia cuenta."], 403);
+        }
+        if ($users[0]['Tipo_usuario'] == 0 && auth()->user()->Tipo_usuario != 0) {
+            return response()->json(["error" => "No tienes acceso para deshabilitar al Administrador."], 403);
+        }
         $estado = $users[0]['estado'];
         if ($estado == 1){
-            $consulta = usersModel::where('id', $id)->update(["estado" =>0]);
-            echo ("Hola " .$consulta);
+            usersModel::where('id', $id)->update(["estado" => 0]);
         }else{
-            $consulta = usersModel::where('id', $id)->update(["estado" =>1]);
-            echo ("Hola " .$consulta);
-        }            
+            usersModel::where('id', $id)->update(["estado" => 1]);
+        }
+        return response()->json(["success" => true]);
     }
 
     public function store(Request $request){
@@ -83,7 +97,14 @@ class usersController extends Controller
     }
 
     public function destroy($id){
-        return $users = usersModel::where('id', $id)->delete();
+        $users = usersModel::where("id", $id)->get();
+        if (count($users) == 0) {
+            return response()->json(["error" => "Usuario no encontrado."], 404);
+        }
+        if ($users[0]['Tipo_usuario'] == 0 && auth()->user()->Tipo_usuario != 0) {
+            return response()->json(["error" => "No tienes acceso para eliminar al Administrador."], 403);
+        }
+        return usersModel::where('id', $id)->delete();
     }
 
     public function buscarUsers($textoUsers, Request $request){

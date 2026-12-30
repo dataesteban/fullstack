@@ -69,7 +69,7 @@
 
                             <div class="col-md-4 mb-3">
                                 <label><b>Nombre Cliente:</b></label>
-                                <label class="form-control">{{ $mu['NombreCompleto'] }}</label>
+                                <label class="form-control">{{ $nombreCliente }}</label>
                             </div>
 
                             <div class="col-md-4 mb-3">
@@ -146,7 +146,7 @@
                         </div>
                         <div class="col-3">
                             <button type="button" type="submit"  class="w-100 btn btn-outline-success">
-                                <a href="http://127.0.0.1:8000/contactoForm/{{ $res['id_muestra'] }}">
+                                <a href="{{ url('/contactoForm/'.$res['id_muestra']) }}">
                                     GMAIL
                                 </a>
                             </button>

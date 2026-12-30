@@ -80,6 +80,14 @@ class usuario_clienteController extends Controller
             }
         }
 
+        public function buscarPorDocumento($documento){
+            $cliente = usuario_clienteModel::where('documento', $documento)->first();
+            if($cliente){
+                return response()->json(['NombreCompleto' => $cliente->NombreCompleto]);
+            }
+            return response()->json(['NombreCompleto' => '']);
+        }
+
         public function buscarUsuario($textoUsuario, Request $request){
 
             if($request->ajax()){
