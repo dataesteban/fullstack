@@ -28,7 +28,7 @@ class block
             $request->session()->invalidate();
         
             // redireccionamos a donde queremos
-            redirect('/');
+            return redirect()->route('login');
         }
         return $next($request);
     }

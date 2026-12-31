@@ -46,6 +46,8 @@ class usersController extends Controller
     }
 
     public function update($id, Request $request){
+        $this->autorizarCambioDeAdministrador($request->input("Tipo_usuario"), $id);
+
         $datos = array(
             "name"          => $request->input("name"),
             "email"         => $request->input("email"),
@@ -82,6 +84,8 @@ class usersController extends Controller
     }
 
     public function store(Request $request){
+        $this->autorizarCambioDeAdministrador($request->input("Tipo_usuario"));
+
         $datos = array(
             
             "name"              => $request->input("name"),
@@ -94,6 +98,17 @@ class usersController extends Controller
             $users = usersModel::insert($datos);
             return redirect("/users");
         }
+    }
+
+    private function autorizarCambioDeAdministrador($tipoSolicitado, $id = null)
+    {
+        if ((int) auth()->user()->Tipo_usuario === 0) {
+            return;
+        }
+        $esAdministrador = $id !== null
+            && usersModel::where("id", $id)->where("Tipo_usuario", 0)->exists();
+
+        abort_if($esAdministrador || (string) $tipoSolicitado === "0", 403);
     }
 
     public function destroy($id){
