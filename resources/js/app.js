@@ -40,21 +40,15 @@
  
      },
      template: `
-     <div>
- 
-         <div v-if="respuesta_consulta == 0">
-            <a v-if="es_admin === 'true'" class="btn btn-danger" v-on:click="eliminarMuestra(id_muestra)" title="Eliminar muestra">
-                <i class="bi bi-trash"></i>
-            </a>
-            <a
-            class="btn btn-secondary" :href="'/registro_resultado_muestra/'+id_muestra" title="Registrar resultado">
-                <i class="bi bi-clipboard-plus"></i>
-            </a>
-         
-         </div>
-
-         
- 
+     <div class="btn-group">
+         <a v-if="es_admin === 'true'" class="btn btn-danger" v-on:click="eliminarMuestra(id_muestra)"
+            title="Eliminar muestra" data-toggle="tooltip" data-placement="top">
+             <i class="bi bi-trash"></i>
+         </a>
+         <a class="btn btn-secondary" :href="'/registro_resultado_muestra/'+id_muestra"
+            title="Registrar resultado" data-toggle="tooltip" data-placement="top">
+             <i class="bi bi-clipboard-plus"></i>
+         </a>
      </div>
      `,
      methods: {
