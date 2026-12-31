@@ -47,15 +47,12 @@
                     		<td>@{{ elemento.minimo }}</td>
                             <td>
                             <div class="btn-group">
-                                <a class="btn btn-success"
-                                v-bind:href="'http://127.0.0.1:8000/parametro/'+elemento.id_parametro">
+                                <a class="btn btn-success" v-bind:href="'http://127.0.0.1:8000/parametro/'+elemento.id_parametro" data-toggle="tooltip" data-placement="top" title="Editar parámetro">
                                 <i class="bi bi-pencil-square"></i>
                             </a>
                             <br>
-                            <a class="btn btn-danger" href="#"
-                            v-on:click="eliminarParametro(elemento.id_parametro)">
+                            <a class="btn btn-danger" href="#" v-on:click="eliminarParametro(elemento.id_parametro)" data-toggle="tooltip" data-placement="top" title="Eliminar parámetro">
                                 <i class="bi bi-trash"></i>
-                                
                             </a>
 
                             </div>

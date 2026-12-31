@@ -45,15 +45,12 @@
                     		<td>@{{ encargado.Telefono }}</td>
                             <td>
                             <div class="btn-group">
-                                <a class="btn btn-success"
-                                v-bind:href="'/encargado_muestra/'+encargado.id_encargado">
+                                <a class="btn btn-success" v-bind:href="'/encargado_muestra/'+encargado.id_encargado" data-toggle="tooltip" data-placement="top" title="Editar encargado">
                                 <i class="bi bi-pencil-square"></i>
                             </a>
-                            
-                            <a class="btn btn-danger" href="#"
-                            v-on:click="eliminarEncargado(encargado.id_encargado)">
+
+                            <a class="btn btn-danger" href="#" v-on:click="eliminarEncargado(encargado.id_encargado)" data-toggle="tooltip" data-placement="top" title="Eliminar encargado">
                                 <i class="bi bi-trash"></i>
-                                
                             </a>
 
                             </div>

@@ -43,25 +43,20 @@
                             <!-- <td>@{{ vari.Tipo_usuario }}</td> -->
                             <td>
                             <div class="btn-group">
-                                <a class="btn btn-success"
-                                v-bind:href="'/users/'+vari.id">
+                                <a class="btn btn-success" v-bind:href="'/users/'+vari.id" data-toggle="tooltip" data-placement="top" title="Editar usuario">
                                 <i class="bi bi-pencil-square"></i>
                             </a>
                             <br>
-                            <a class="btn btn-danger" href="#"
-                            v-on:click="eliminarUsers(vari.id)">
+                            <a class="btn btn-danger" href="#" v-on:click="eliminarUsers(vari.id)" data-toggle="tooltip" data-placement="top" title="Eliminar usuario">
                                 <i class="bi bi-trash"></i>
-                                
                             </a>
                             <div v-if="vari.estado ==0">
-                                <a class="btn btn-warning" href="#"
-                                v-on:click="desactivar(vari.id)">
+                                <a class="btn btn-warning" href="#" v-on:click="desactivar(vari.id)" data-toggle="tooltip" data-placement="top" title="Deshabilitar usuario">
                                     <i class="bi bi-archive-fill"></i>
                                 </a>
                             </div>
                             <div v-if="vari.estado ==1">
-                                <a class="btn btn-success" href="#"
-                                v-on:click="activar(vari.id)">
+                                <a class="btn btn-success" href="#" v-on:click="activar(vari.id)" data-toggle="tooltip" data-placement="top" title="Habilitar usuario">
                                     <i class="bi bi-check-square-fill"></i>
                                 </a>
                             </div>

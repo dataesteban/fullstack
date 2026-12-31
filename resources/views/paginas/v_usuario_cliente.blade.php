@@ -47,12 +47,11 @@
 
 
                                 <td>
-                                    <a class="btn btn-success" v-bind:href="'http://127.0.0.1:8000/usuario_cliente/'+usuario_cliente.idCliente">
+                                    <a class="btn btn-success" v-bind:href="'http://127.0.0.1:8000/usuario_cliente/'+usuario_cliente.idCliente" data-toggle="tooltip" data-placement="top" title="Editar cliente">
                                         <i class="bi bi-pencil-square"></i>
                                     </a>
-                                    <a class="btn btn-danger" href="#" v-on:click="eliminarUsuario(usuario_cliente.idCliente)">
+                                    <a class="btn btn-danger" href="#" v-on:click="eliminarUsuario(usuario_cliente.idCliente)" data-toggle="tooltip" data-placement="top" title="Eliminar cliente">
                                         <i class="bi bi-trash"></i>
-
                                     </a>
                                 </td>
                             </tr>
