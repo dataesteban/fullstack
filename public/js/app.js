@@ -49807,7 +49807,7 @@ Vue.component('mostrar-btn', {
       respuesta_consulta: 0
     };
   },
-  template: "\n     <div class=\"btn-group\">\n         <a v-if=\"es_admin === 'true'\" class=\"btn btn-danger\" v-on:click=\"eliminarMuestra(id_muestra)\"\n            title=\"Eliminar muestra\" data-toggle=\"tooltip\" data-placement=\"top\">\n             <i class=\"bi bi-trash\"></i>\n         </a>\n         <a class=\"btn btn-secondary\" :href=\"'/registro_resultado_muestra/'+id_muestra\"\n            title=\"Registrar resultado\" data-toggle=\"tooltip\" data-placement=\"top\">\n             <i class=\"bi bi-clipboard-plus\"></i>\n         </a>\n     </div>\n     ",
+  template: "\n     <div class=\"btn-group\">\n         <a v-if=\"es_admin\" class=\"btn btn-danger\" v-on:click=\"eliminarMuestra(id_muestra)\"\n            title=\"Eliminar muestra\" data-toggle=\"tooltip\" data-placement=\"top\">\n             <i class=\"bi bi-trash\"></i>\n         </a>\n         <a class=\"btn btn-secondary\" :href=\"'/registro_resultado_muestra/'+id_muestra\"\n            title=\"Registrar resultado\" data-toggle=\"tooltip\" data-placement=\"top\">\n             <i class=\"bi bi-clipboard-plus\"></i>\n         </a>\n     </div>\n     ",
   methods: {
     consultarResultado_c: function consultarResultado_c(id_muestra) {
       var _this = this;

@@ -41,7 +41,7 @@
      },
      template: `
      <div class="btn-group">
-         <a v-if="es_admin === 'true'" class="btn btn-danger" v-on:click="eliminarMuestra(id_muestra)"
+         <a v-if="es_admin" class="btn btn-danger" v-on:click="eliminarMuestra(id_muestra)"
             title="Eliminar muestra" data-toggle="tooltip" data-placement="top">
              <i class="bi bi-trash"></i>
          </a>
