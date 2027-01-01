@@ -1,6 +1,6 @@
-# H2O-LAB – Diagramas UML
+# H2O-LAB: diagramas UML
 
-Describen el sistema tal como está en el código y en la base de datos al 31 de diciembre de 2026.
+Describen el sistema de la rama `v2.0` al 31 de diciembre de 2026.
 
 ## 1. Casos de uso
 
@@ -11,50 +11,59 @@ flowchart LR
     adm([Administrativo])
 
     subgraph H2OLAB[H2O-LAB]
-        uc1((Iniciar sesión))
+        uc1((Iniciar y cerrar sesión))
         uc2((Gestionar usuarios))
         uc3((Gestionar clientes))
         uc4((Gestionar parámetros))
         uc5((Gestionar encargados))
-        uc6((Registrar muestra))
-        uc7((Eliminar muestra))
-        uc8((Consultar y editar muestra))
-        uc9((Registrar y consultar resultados))
-        uc10((Exportar y enviar resultados))
+        uc6((Registrar y eliminar muestra))
+        uc7((Consultar y editar muestra))
+        uc8((Gestionar resultados con IRCA))
+        uc9((Informe PDF y Excel))
+        uc10((Enviar informe por correo))
     end
 
     admin --> uc1 & uc2 & uc3 & uc4 & uc5 & uc6 & uc7 & uc8 & uc9 & uc10
     sec --> uc1 & uc2 & uc3 & uc4 & uc5 & uc6 & uc7 & uc8 & uc9 & uc10
-    adm --> uc1 & uc8 & uc9 & uc10
+    adm --> uc1 & uc7 & uc8 & uc9 & uc10
 ```
 
-El administrador secundario no puede modificar ni eliminar cuentas de administrador.
+- El Admin. secundario no puede crear, modificar ni eliminar cuentas de Administrador.
+- El correo se envía desde la web; escritorio y móvil no lo envían.
+- El móvil además guarda muestras nuevas sin conexión.
 
 ## 2. Componentes y despliegue
 
 ```mermaid
 flowchart TB
-    subgraph PC[Equipo servidor]
-        web[Aplicación web<br/>Laravel 7 · PHP 7.4 · Vue]
-        desk[Aplicación de escritorio<br/>Python · customtkinter]
-        db[(MySQL 8<br/>h2o-lab)]
-    end
     nav[Navegador]
-    movil[Aplicación móvil Android<br/>Python · KivyMD]
-    smtp[Servidor de correo]
+    desk[Escritorio Windows<br/>Python, customtkinter]
+    movil[Móvil Android<br/>Python, KivyMD]
+    cola[(Muestras por enviar<br/>en el teléfono)]
+    core[[h2olab.core<br/>cliente de la API compartido]]
 
-    nav -->|HTTP| web
-    web -->|SQL| db
-    desk -->|SQL| db
-    movil -->|SQL por red local, TCP 3306| db
+    subgraph PC[Equipo servidor]
+        web[Rutas web]
+        api[API REST /api]
+        srv[FormRequest y servicios<br/>permisos, validación, IRCA]
+        db[(MySQL 8)]
+    end
+    smtp[Servidor SMTP]
+
+    nav -->|HTTP, sesión y CSRF| web
+    desk --- core
+    movil --- core
+    movil --- cola
+    core -->|HTTP, token| api
+    web --> srv
+    api --> srv
+    srv -->|SQL| db
     web -->|SMTP| smtp
 ```
 
-Las tres aplicaciones comparten la base de datos; la de escritorio y la móvil no pasan por la aplicación web.
-
 ## 3. Modelo de datos
 
-Solo `muestra` tiene llaves foráneas declaradas (a `departamentos` y `municipios`). Las relaciones punteadas son lógicas: la base de datos no las garantiza.
+Las líneas continuas son llaves foráneas; las punteadas son relaciones que solo cuida la aplicación.
 
 ```mermaid
 erDiagram
@@ -64,12 +73,15 @@ erDiagram
     usuario_cliente ||..o{ muestra : "documento"
     muestra ||..o{ resultado : "id_muestra"
     users ||..o{ resultado : "id_encargado"
+    users ||--o{ api_tokens : "tiene"
+    users ||--o{ sample_submission_keys : "envía"
+    muestra |o..o{ sample_submission_keys : "sample_id"
 
     muestra {
         int id_muestra PK
         int documento
-        date fecha_rrecepcion
         date fecha_muestreo
+        date fecha_rrecepcion
         string punto_muestreo
         enum tipo_muestra
         int id_departamento FK
@@ -78,6 +90,7 @@ erDiagram
     resultado {
         int id_resultado PK
         int id_muestra
+        int id_encargado
         date fecha_resultado
         string conductividad
         string cloro
@@ -85,21 +98,49 @@ erDiagram
         string color
         string coliformes
         string ecoli
+        string ph
+        decimal irca
+        string nivel_riesgo
         string resultado
+    }
+    parametros {
+        int id_parametro PK
+        string nom_bd
+        string Nom_parametro
+        string Unidad_medida
+        string minimo
+        string maximo
+        decimal puntaje_irca
     }
     usuario_cliente {
         int idCliente PK
         int documento UK
         string NombreCompleto
-        string Correo
     }
     users {
         bigint id PK
-        string name
-        string email
+        string email UK
         string password
         int Tipo_usuario
         int estado
+    }
+    api_tokens {
+        bigint id PK
+        bigint user_id FK
+        char token_hash UK
+        datetime expires_at
+    }
+    sample_submission_keys {
+        bigint id PK
+        bigint user_id FK
+        char submission_key
+        char payload_hash
+        bigint sample_id
+    }
+    encargado_muestra {
+        int id_encargado PK
+        string Nombre_completo
+        enum Cargo
     }
     departamentos {
         int id_departamento PK
@@ -107,75 +148,107 @@ erDiagram
     }
     municipios {
         int id_municipio PK
-        string CiuNombre
         int id_departamento
-    }
-    encargado_muestra {
-        int id_encargado PK
-        string Nombre_completo
-        enum Cargo
-    }
-    parametros {
-        int id_parametro PK
-        string Nom_parametro
-        string Unidad_medida
-        string minimo
-        string maximo
+        string CiuNombre
     }
 ```
 
-## 4. Clases principales de la aplicación web
+`parametros` no se relaciona por llave: cada fila define los límites de la columna de `resultado` que indica `nom_bd`.
+`encargado_muestra` es un catálogo independiente; `resultado.id_encargado` es el usuario que firma.
+
+## 4. Clases principales del servidor
 
 ```mermaid
 classDiagram
-    class muestrasController {
-        +store(request)
-        +update()
-        +verMas()
-        +buscarMuestra()
+    class muestrasController
+    class resultadoController
+    class ApiSampleController
+    class ApiResultController
+    class AppFormRequest {
+        +validateResolved()
     }
-    class resultadoController {
-        +store(request)
-        +update()
-        +verMas()
-        +buscarResultado()
-        +exportExcel()
+    class SampleSubmissionService {
+        +create(userId, key, data)
     }
-    class UsersController {
-        +store(request)
-        +destroy(id)
-        +deshabilitar()
+    class SampleService {
+        +save(sample, data)
+        +delete(sample)
     }
-    class MailController {
-        +basic_email()
+    class ResultService {
+        +create(data, userId)
+        +update(result, data, userId)
+        +preview(values)
     }
-    class muestrasModel
-    class resultadoModel
-    class usuario_clienteModel
-    class usersModel
+    class ParameterCatalog {
+        +getLimits()
+    }
+    class IrcaCalculator {
+        +calculate(values, limits)
+    }
+    class RiskLevel {
+        +classify(irca)
+    }
 
-    muestrasController ..> muestrasModel
-    muestrasController ..> usuario_clienteModel
-    resultadoController ..> resultadoModel
-    resultadoController ..> muestrasModel
-    UsersController ..> usersModel
+    AppFormRequest <|-- SampleRequest
+    AppFormRequest <|-- ResultRequest
+    muestrasController ..> SampleRequest
+    ApiSampleController ..> SampleRequest
+    resultadoController ..> ResultRequest
+    ApiResultController ..> ResultRequest
+    muestrasController ..> SampleService
+    ApiSampleController ..> SampleSubmissionService
+    SampleSubmissionService ..> SampleService
+    resultadoController ..> ResultService
+    ApiResultController ..> ResultService
+    ResultService ..> ParameterCatalog
+    ResultService ..> IrcaCalculator
+    ResultService ..> RiskLevel
 ```
 
-## 5. Secuencia: registrar un resultado
+## 5. Secuencia: registrar un resultado con IRCA
 
 ```mermaid
 sequenceDiagram
     actor U as Usuario
-    participant V as Vista
-    participant C as resultadoController
+    participant A as Aplicación
+    participant S as Servidor
     participant DB as MySQL
 
-    U->>V: Elige "Registrar resultado" en una muestra
-    V-->>U: Formulario con los parámetros medidos
-    U->>V: Diligencia y guarda
-    V->>C: POST /v_resultadoStore
-    C->>DB: INSERT en resultado
-    DB-->>C: Confirmación
-    C-->>V: Redirección
-    V-->>U: Lista de resultados actualizada
+    U->>A: Escribe los valores medidos
+    A->>S: Vista previa
+    S-->>A: IRCA, nivel y cumplimiento (no guarda)
+    U->>A: Guardar
+    A->>S: Crear resultado
+    S->>S: Valida permisos y datos
+    S->>DB: Lee límites y puntajes
+    S->>S: Calcula IRCA, nivel y veredicto
+    S->>DB: Guarda el resultado
+    S-->>A: Resultado guardado
+```
+
+El veredicto y el IRCA que envíe el cliente se ignoran.
+
+## 6. Secuencia: muestra registrada sin conexión
+
+```mermaid
+sequenceDiagram
+    actor U as Usuario
+    participant M as Móvil
+    participant S as API
+
+    U->>M: Guardar muestra
+    M->>M: Guarda en el teléfono con una clave de envío
+    loop Hasta que el servidor confirme, con la app abierta
+        M->>S: POST /api/muestras con X-Clave-Envio
+        alt Primera vez
+            S-->>M: 201 muestra creada
+        else La clave ya se usó con los mismos datos
+            S-->>M: 200 la misma muestra
+        else Sin conexión o error del servidor
+            M->>M: Conserva y reintenta
+        else Datos rechazados
+            M-->>U: Muestra el motivo para corregir
+        end
+    end
+    M->>M: Quita la muestra de "Por enviar"
 ```

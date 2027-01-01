@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>H2O-LAB web, prototipo</title>
+<link rel="stylesheet" href="estilos.css">
+<link rel="stylesheet" href="iconos.css">
+<style>
+  body { height: 100dvh; overflow: hidden; }
+  #app { display: grid; grid-template: "top top" 56px "side main" 1fr "status status" 32px / 212px 1fr; height: 100dvh; }
+  .topbar { grid-area: top; display: flex; align-items: center; gap: 12px; padding: 0 12px 0 16px; background: var(--topbar); color: var(--on-topbar); }
+  .brand { display: flex; align-items: center; gap: 8px; width: 196px; font-size: 18px; font-weight: 700; color: inherit; text-decoration: none; }
+  .brand .i { font-size: 24px; color: #7cc4ff; }
+  .search { flex: 1; max-width: 440px; display: flex; align-items: center; gap: 8px; padding: 0 10px; background: var(--topfield); border-radius: 6px; color: var(--on-topbar-muted); }
+  .search input { border: 0; background: transparent; color: #fff; min-height: 34px; padding: 0; }
+  .search input::placeholder { color: var(--on-topbar-muted); }
+  .user { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .user small { display: block; font-size: 12px; color: var(--on-topbar-muted); line-height: 1.2; }
+  .menu-button { display: none; }
+  .topbar .menu-button { display: none; }
+  nav { grid-area: side; background: var(--side); border-right: 1px solid var(--border); padding: 10px 8px; display: flex; flex-direction: column; gap: 2px; }
+  nav a { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border-radius: 6px; color: var(--text); text-decoration: none; }
+  nav a .i { color: var(--muted); }
+  nav a:hover { background: var(--surface-2); }
+  nav a[aria-current] { background: var(--selected); font-weight: 500; }
+  nav a[aria-current] .i { color: var(--accent); }
+  nav hr { border: 0; border-top: 1px solid var(--border); margin: 8px 4px; }
+  main { grid-area: main; overflow: auto; padding: 20px 24px; min-width: 0; }
+  .status { grid-area: status; display: flex; align-items: center; gap: 20px; padding: 0 12px; background: var(--side); border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .status .ok { display: flex; align-items: center; gap: 6px; color: var(--risk-none); }
+  .status .i { font-size: 15px; }
+  .status label { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+  .status select { width: auto; min-height: 24px; padding: 0 4px; font-size: 12px; }
+
+  .page { max-width: 1120px; display: grid; gap: 16px; }
+  .page-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .title { display: flex; align-items: center; gap: 8px; }
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+  /* Tablero: una sola bandeja dividida en los tres estados */
+  .states { display: grid; grid-template-columns: repeat(3, 1fr); overflow: hidden; }
+  .states a { display: grid; grid-template-columns: auto 1fr auto; gap: 2px 14px; align-items: center; padding: 16px 20px; color: var(--text); text-decoration: none; }
+  .states a + a { border-left: 1px solid var(--border); }
+  .states a:hover { background: var(--surface-2); }
+  .states strong { grid-row: span 2; font-size: 44px; font-weight: 300; line-height: 1; }
+  .states .chip { justify-self: start; }
+  .states small { font-size: 13px; color: var(--muted); }
+  .states .go { grid-area: 1 / 3 / 3; color: var(--muted); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+
+  .form-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 16px; }
+  .form-section { border: 0; border-top: 1px solid var(--border); padding-top: 10px; display: grid; grid-template-columns: 130px 1fr; gap: 16px; }
+  .form-section:first-of-type { border-top: 0; padding-top: 0; }
+  .form-section h2 { font-size: 14px; padding-top: 22px; }
+  .wide { grid-column: span 2; }
+  .actions-bar { display: flex; justify-content: flex-end; gap: 8px; }
+
+  .result-layout { display: grid; grid-template-columns: 1fr 300px; gap: 16px; align-items: start; }
+  .result-layout aside .body { display: grid; gap: 12px; }
+  .value-input { width: 110px; text-align: right; }
+  .live-full { display: grid; gap: 12px; }
+  .live-compact { display: none; }
+  .summary { display: grid; grid-template-columns: auto auto 1fr; gap: 32px; align-items: center; padding: 16px 20px; }
+  .summary > div:nth-child(2) { display: grid; gap: 6px; justify-items: start; }
+  .certificate { border: 1px solid var(--border); padding: 16px; display: grid; gap: 8px; }
+
+  .login { grid-column: 1 / -1; min-height: 100dvh; display: grid; place-items: center; padding: 16px; background: var(--topbar); }
+  .login .panel { width: min(380px, 100%); padding: 28px; display: grid; gap: 14px; }
+  .login .logo { display: flex; align-items: center; gap: 8px; font-size: 24px; font-weight: 700; }
+  .login .logo .i { font-size: 32px; color: var(--accent); }
+  .login-bar { display: flex; justify-content: space-between; align-items: center; }
+
+  @media (max-width: 1100px) { .two, .result-layout { grid-template-columns: 1fr; } .form-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 720px) {
+    #app { grid-template: "top" 56px "main" 1fr "status" 32px / 100%; }
+    .topbar { gap: 6px; padding: 0 8px; }
+    .topbar .menu-button { display: inline-flex; }
+    .brand { width: auto; font-size: 16px; }
+    .brand span, .user > div, .search .i { display: none; }
+    .search { min-width: 0; }
+    .user { margin-left: 0; gap: 0; }
+    nav { position: fixed; z-index: 10; top: 56px; bottom: 32px; left: 0; width: 240px; display: none; box-shadow: 8px 0 24px rgba(0,0,0,.3); }
+    nav.open { display: flex; }
+    main { padding: 14px 12px; }
+    .status { gap: 8px; }
+    .status .server, .status .proto-word { display: none; }
+    .states { grid-template-columns: 1fr; }
+    .states a + a { border-left: 0; border-top: 1px solid var(--border); }
+    .form-section { grid-template-columns: 1fr; gap: 8px; }
+    .form-section h2 { padding-top: 0; }
+    .form-grid { grid-template-columns: 1fr; }
+    .wide { grid-column: auto; }
+    .summary { grid-template-columns: 1fr; gap: 12px; }
+    /* El IRCA y el veredicto quedan a la vista mientras se escribe */
+    .result-layout aside { position: sticky; bottom: -14px; box-shadow: 0 -6px 16px rgba(0, 0, 0, .18); }
+    .result-layout aside > header, .live-full { display: none; }
+    .result-layout aside .body { padding: 10px 12px; gap: 8px; }
+    .live-compact { display: block; }
+    .compact { display: flex; align-items: center; gap: 14px; }
+    .compact .reading strong { font-size: 36px; }
+    .compact .reading span { font-size: 13px; }
+    .compact .verdict { font-size: 15px; margin-top: 2px; }
+    /* Las filas pasan a fichas: cada celda lleva su encabezado */
+    table.stack thead { display: none; }
+    table.stack tr { display: block; padding: 8px 0; border-bottom: 1px solid var(--border); }
+    table.stack td { display: flex; justify-content: space-between; align-items: center; gap: 12px; border: 0; padding: 3px 12px; text-align: right; }
+    table.stack td::before { content: attr(data-label); color: var(--muted); font-size: 13px; text-align: left; }
+    table.stack td .gauge { width: 150px; }
+    table.stack td.actions { justify-content: flex-end; }
+    table.stack td.actions::before { margin-right: auto; }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="comun.js"></script>
+<script>
+'use strict';
+const app = document.getElementById('app');
+let searchText = '';
+
+const route = () => location.hash.replace(/^#\/?/, '').split('/');
+const go = path => { if (location.hash === `#/${path}`) render(); else location.hash = `/${path}`; };
+const USER_NAMES = ['Diana Torres', 'Camilo Ruiz', 'Sofía León'];
+const ADMIN_SCREENS = Object.keys(MODULES);
+
+const cell = (label, content, extra = '') => `<td data-label="${label}" ${extra}>${content}</td>`;
+const tableOf = (heads, rows) => `<table class="stack"><thead><tr>${heads.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
+const pageHead = (title, tools = '', back = '') => `<div class="page-head"><div class="title">
+  ${back ? `<a class="btn icon" href="#/${back}" aria-label="Volver">${icon('arrow-left')}</a>` : ''}<h1>${title}</h1></div>
+  <div class="toolbar">${tools}</div></div>`;
+const newSampleButton = () => isAdmin()
+  ? `<a class="btn primary" href="#/muestra/nueva">${icon('plus')}Registrar muestra</a>` : '';
+const registerLink = s => `<a class="btn" href="#/resultado/${s.id}">${icon('clipboard-check-outline')}Registrar resultado</a>`;
+
+/* ---------- Pantallas ---------- */
+function loginScreen() {
+  return `<div class="login"><form class="panel" data-form="login">
+    <div class="login-bar"><p class="logo">${icon('water')}h2o-lab</p><span>${themeButton()}
+      <a class="btn icon" href="#/ajustes" aria-label="Ajustes del servidor" title="Ajustes del servidor">${icon('cog-outline')}</a></span></div>
+    <p class="muted">Laboratorio de calidad del agua</p>
+    <div class="field"><label for="email">Correo</label><input id="email" type="email" value="diana@ejemplo.co" required></div>
+    <div class="field"><label for="password">Contraseña</label><input id="password" type="password" value="prototipo" required></div>
+    <button class="btn primary block">Iniciar sesión</button>
+  </form></div>`;
+}
+
+function settingsScreen() {
+  return `<div class="login"><form class="panel" data-form="settings">
+    <h1>Ajustes del servidor</h1>
+    <div class="field"><label for="server">Dirección IP del servidor</label><input id="server" value="${esc(state.server)}" required>
+      <span class="hint">La entrega quien administra el laboratorio.</span></div>
+    <button class="btn primary block">Guardar ajustes</button>
+    <a class="btn block" href="#/ingreso">Volver al ingreso</a>
+  </form></div>`;
+}
+
+function homeScreen() {
+  const count = key => searchSamples(key, '').length;
+  const tile = (filter, chip, note) => `<a href="#/muestras/${filter}"><strong>${count(filter)}</strong>${chip}
+    <small>${note}</small><span class="go">${icon('chevron-right')}</span></a>`;
+  const pending = searchSamples('pendientes', '').reverse().map(s => `<tr>
+    ${cell('Muestra', `<a href="#/muestra/${s.id}/editar">#${s.id}</a>`)}${cell('Cliente', esc(s.cliente))}
+    ${cell('Muestreo', formatDate(s.fecha))}${cell('', registerLink(s), 'class="actions"')}</tr>`).join('');
+  const unsuitable = searchSamples('no-aptas', '').slice(0, 4).map(s => `<tr>
+    ${cell('Muestra', `<a href="#/detalle/${s.id}">#${s.id}</a>`)}${cell('Cliente', esc(s.cliente))}
+    ${cell('IRCA', `${formatNumber(sampleResult(s).irca)} %`, 'class="number"')}${cell('Nivel', levelChip(sampleResult(s).level))}</tr>`).join('');
+  const empty = text => `<p class="empty">${text}</p>`;
+  return `${pageHead('Inicio', newSampleButton())}
+    <div class="panel states">
+      ${tile('pendientes', levelChip(null), 'Muestras sin resultado')}
+      ${tile('resultado', `<span class="chip pending">${icon('clipboard-check-outline')}Con resultado</span>`, 'Analizadas')}
+      ${tile('no-aptas', `<span class="chip high">${icon('alert-octagon-outline')}No aptas</span>`, 'Requieren aviso al cliente')}
+    </div>
+    <div class="two">
+      <section class="panel"><header><h2>Por analizar, la más antigua primero</h2></header>
+        ${pending ? tableOf(['Muestra', 'Cliente', 'Muestreo', ''], pending) : empty('No hay muestras pendientes.')}</section>
+      <section class="panel"><header><h2>Aguas no aptas recientes</h2></header>
+        ${unsuitable ? tableOf(['Muestra', 'Cliente', 'IRCA', 'Nivel'], unsuitable) : empty('Ninguna muestra analizada es no apta.')}</section>
+    </div>`;
+}
+
+function sampleRows(filter) {
+  return searchSamples(filter, searchText).map(s => {
+    const result = sampleResult(s);
+    const main = s.values
+      ? `<a class="btn" href="#/detalle/${s.id}">${icon('eye-outline')}Ver resultado</a>` : registerLink(s);
+    const remove = isAdmin()
+      ? `<button class="btn icon danger" data-action="delete-sample" data-id="${s.id}" aria-label="Eliminar muestra ${s.id}">${icon('trash-can-outline')}</button>` : '';
+    return `<tr>${cell('Muestra', `#${s.id}`)}${cell('Cliente', esc(s.cliente))}${cell('Punto', esc(s.punto))}
+      ${cell('Municipio', s.municipio)}${cell('Muestreo', formatDate(s.fecha))}${cell('Nivel', levelChip(result.level))}
+      ${cell('', `${main} <a class="btn icon" href="#/muestra/${s.id}/editar" aria-label="Editar muestra ${s.id}">${icon('pencil-outline')}</a>${remove}`, 'class="actions"')}</tr>`;
+  }).join('');
+}
+
+function samplesTable(filter) {
+  const rows = sampleRows(filter);
+  if (rows) return tableOf(['Muestra', 'Cliente', 'Punto', 'Municipio', 'Muestreo', 'Nivel', ''], rows);
+  return `<div class="empty">${icon('test-tube')}<p>No hay muestras que coincidan.</p>
+    <button class="btn" data-action="clear-search">${icon('filter-remove-outline')}Quitar filtros</button></div>`;
+}
+
+function samplesScreen(filter = 'todas') {
+  const tabs = Object.entries(FILTERS).map(([key, f]) =>
+    `<button aria-pressed="${key === filter}" data-action="filter" data-id="${key}">${f.name}</button>`).join('');
+  return `${pageHead('Muestras', newSampleButton())}<div class="toolbar"><div class="seg">${tabs}</div></div>
+    <section class="panel" id="sample-list" data-filter="${filter}">${samplesTable(filter)}</section>`;
+}
+
+const field = (name, label, value, attributes = '', extra = '') => `<div class="field ${extra}">
+  <label for="${name}">${label}</label><input id="${name}" name="${name}" value="${esc(value)}" ${attributes}></div>`;
+const select = (name, label, options, value) => `<div class="field"><label for="${name}">${label}</label>
+  <select id="${name}" name="${name}">${options.map(o => `<option ${o === value ? 'selected' : ''}>${o}</option>`).join('')}</select></div>`;
+const section = (title, content) => `<fieldset class="form-section"><h2>${title}</h2><div class="form-grid">${content}</div></fieldset>`;
+
+function sampleForm(id) {
+  const sample = findSample(id);
+  if (!sample && !isAdmin()) return forbiddenScreen();
+  const s = sample ?? { departamento: 'Cundinamarca', municipio: 'La Calera', tipo: 'Simple', fecha: TODAY, hora: NOW, ...GPS };
+  return `${pageHead(sample ? `Editar muestra #${s.id}` : 'Registrar muestra', '', 'muestras/todas')}
+    <form class="panel" data-form="sample" data-id="${sample?.id ?? ''}"><div class="body" style="display:grid;gap:12px">
+      ${section('Cliente', `${field('documento', 'Documento', s.documento, 'required inputmode="numeric" pattern="\\d+"')}
+        ${field('cliente', 'Nombre del cliente', s.cliente, 'required', 'wide')}
+        <p class="hint" style="align-self:end">Si el documento ya existe, el nombre se llena solo.</p>`)}
+      ${section('Muestra', `${select('tipo', 'Tipo', SAMPLE_TYPES, s.tipo)}${field('punto', 'Punto de muestreo', s.punto, 'required', 'wide')}
+        <span></span>${field('fecha', 'Fecha de muestreo', s.fecha, 'type="date" required')}${field('hora', 'Hora de muestreo', s.hora, 'type="time" required')}
+        ${field('fechaRecepcion', 'Fecha de recepción', s.fechaRecepcion ?? TODAY, 'type="date" required')}${field('horaRecepcion', 'Hora de recepción', s.horaRecepcion ?? NOW, 'type="time" required')}`)}
+      ${section('Lugar', `${select('departamento', 'Departamento', Object.keys(PLACES), s.departamento)}
+        ${select('municipio', 'Municipio', PLACES[s.departamento], s.municipio)}${field('direccion', 'Dirección', s.direccion, 'required', 'wide')}
+        ${field('latitud', 'Latitud', s.latitud, 'required')}${field('longitud', 'Longitud', s.longitud, 'required')}
+        ${field('altitud', 'Altitud (m)', s.altitud, 'required')}`)}
+      <div class="actions-bar"><a class="btn" href="#/muestras/todas">Cancelar</a>
+        <button class="btn primary">${sample ? 'Guardar cambios' : 'Guardar muestra'}</button></div>
+    </div></form>`;
+}
+
+function resultForm(id) {
+  const s = findSample(id);
+  if (!s) return missingScreen();
+  const rows = PARAMETERS.map(p => `<tr>
+    ${cell('Parámetro', `<div><label for="v-${p.key}">${p.name}</label><div class="hint">${p.score === null ? 'No puntúa' : `${formatNumber(p.score)} puntos`}</div></div>`)}
+    ${cell('Valor medido', `<input class="value-input" id="v-${p.key}" name="${p.key}" inputmode="decimal" autocomplete="off" value="${esc(s.values?.[p.key])}">`)}
+    ${cell('Aceptable', limitText(p))}${cell('Escala', `<div data-gauge="${p.key}"></div>`)}
+    ${cell('Estado', `<span data-check="${p.key}"></span>`)}</tr>`).join('');
+  return `${pageHead(`${s.values ? 'Editar' : 'Registrar'} resultado, muestra #${s.id}`, '', s.values ? `detalle/${s.id}` : 'muestras/pendientes')}
+    <p class="muted">${esc(s.cliente)}, ${esc(s.punto.toLowerCase())}. Muestreo del ${formatDate(s.fecha)}. Deje vacío lo que no analizó.</p>
+    <form class="result-layout" data-form="result" data-id="${s.id}">
+      <section class="panel">${tableOf(['Parámetro', 'Valor medido', 'Aceptable', 'Escala', 'Estado'], rows)}</section>
+      <aside class="panel"><header><h2>IRCA de la muestra</h2></header><div class="body">
+        <div data-live="full" class="live-full" aria-live="polite"></div><div data-live="compact" class="live-compact" aria-live="polite"></div>
+        <button class="btn primary block">Guardar resultado</button></div></aside>
+    </form>`;
+}
+
+function detailScreen(id) {
+  const s = findSample(id);
+  if (!s?.values) return missingScreen();
+  const result = sampleResult(s);
+  const rows = PARAMETERS.map(p => {
+    const text = s.values[p.key];
+    return `<tr>${cell('Parámetro', p.name)}
+      ${cell('Valor', text === '' ? '—' : `${formatNumber(text)} ${p.unit}`, 'class="number"')}${cell('Aceptable', limitText(p))}
+      ${cell('Escala', gauge(p, text))}${cell('Estado', compliance(p, text))}
+      ${cell('Puntos', p.score === null ? '—' : formatNumber(p.score), 'class="number"')}</tr>`;
+  }).join('');
+  return `${pageHead(`Resultado de la muestra #${s.id}`, `
+      <button class="btn" data-action="certificate" data-id="${s.id}">${icon('file-document-outline')}Informe PDF</button>
+      <a class="btn" href="#/resultado/${s.id}">${icon('pencil-outline')}Editar</a>
+      <button class="btn danger" data-action="delete-result" data-id="${s.id}">${icon('trash-can-outline')}Eliminar</button>`, 'muestras/resultado')}
+    <p class="muted">${esc(s.cliente)}, ${esc(s.punto.toLowerCase())}, ${s.municipio}. Analizada el ${formatDate(s.fechaResultado)}.</p>
+    <section class="panel summary">
+      <p class="reading"><strong>${formatNumber(result.irca)}</strong><span>% IRCA</span></p>
+      <div>${levelChip(result.level)}${verdict(result)}</div>${ruler(result)}</section>
+    <section class="panel">${tableOf(['Parámetro', 'Valor', 'Aceptable', 'Escala', 'Estado', 'Puntos'], rows)}</section>`;
+}
+
+function resultsScreen() {
+  const rows = searchSamples('resultado', searchText).map(s => {
+    const result = sampleResult(s);
+    return `<tr>${cell('Muestra', `#${s.id}`)}${cell('Cliente', esc(s.cliente))}${cell('Analizada', formatDate(s.fechaResultado))}
+      ${cell('IRCA', `${formatNumber(result.irca)} %`, 'class="number"')}${cell('Nivel', levelChip(result.level))}
+      ${cell('', `<a class="btn" href="#/detalle/${s.id}">${icon('eye-outline')}Ver resultado</a>`, 'class="actions"')}</tr>`;
+  }).join('');
+  return `${pageHead('Resultados', `<button class="btn" data-action="export">${icon('download')}Exportar a Excel</button>`)}
+    <section class="panel">${rows ? tableOf(['Muestra', 'Cliente', 'Analizada', 'IRCA', 'Nivel', ''], rows) : '<p class="empty">No hay resultados que coincidan.</p>'}</section>`;
+}
+
+function moduleScreen(module) {
+  const config = MODULES[module];
+  const query = searchText.toLowerCase();
+  const rows = state.modules[module].map((row, index) => ({ row, index }))
+    .filter(({ row }) => Object.values(row).join(' ').toLowerCase().includes(query))
+    .map(({ row, index }) => {
+      const tools = canManage(module, row)
+        ? `<button class="btn icon" data-action="edit-record" data-id="${index}" aria-label="Editar ${esc(row.nombre)}">${icon('pencil-outline')}</button>
+           <button class="btn icon danger" data-action="delete-record" data-id="${index}" aria-label="Eliminar ${esc(row.nombre)}">${icon('trash-can-outline')}</button>`
+        : `<span class="hint">${icon('lock-outline')} Solo un administrador</span>`;
+      return `<tr>${config.fields.map(([key, label]) => cell(label, esc(row[key]))).join('')}${cell('', tools, 'class="actions"')}</tr>`;
+    }).join('');
+  return `${pageHead(config.title, `<button class="btn primary" data-action="new-record">${icon('plus')}Crear ${config.one}</button>`)}
+    <section class="panel" data-module="${module}">${rows ? tableOf([...config.fields.map(f => f[1]), ''], rows) : '<p class="empty">No hay registros que coincidan.</p>'}</section>`;
+}
+
+const notice = text => `<section class="panel"><div class="empty">${icon('lock-outline')}<p>${text}</p><a class="btn" href="#/inicio">Ir al inicio</a></div></section>`;
+const forbiddenScreen = () => notice(`El rol ${ROLES[state.role]} no tiene permiso para esta pantalla.`);
+const missingScreen = () => notice('Ese registro no existe o todavía no tiene resultado.');
+
+/* ---------- Armazón ---------- */
+function screenFor([name, arg]) {
+  if (ADMIN_SCREENS.includes(name)) return isAdmin() ? moduleScreen(name) : forbiddenScreen();
+  if (name === 'muestras') return samplesScreen(FILTERS[arg] ? arg : 'todas');
+  if (name === 'muestra') return sampleForm(arg === 'nueva' ? null : arg);
+  if (name === 'resultado') return resultForm(arg);
+  if (name === 'detalle') return detailScreen(arg);
+  if (name === 'resultados') return resultsScreen();
+  return homeScreen();
+}
+
+function navigation(current) {
+  const section = { muestra: 'muestras', detalle: 'resultados', resultado: 'resultados' }[current] ?? current;
+  const link = (path, iconName, label) => `<a href="#/${path}" ${path.startsWith(section) ? 'aria-current="page"' : ''}>${icon(iconName)}${label}</a>`;
+  const modules = isAdmin()
+    ? `<hr>${Object.entries(MODULES).map(([key, m]) => link(key, m.icon, m.title)).join('')}` : '';
+  return `<nav aria-label="Módulos">${link('inicio', 'view-dashboard-outline', 'Inicio')}${link('muestras/todas', 'test-tube', 'Muestras')}
+    ${link('resultados', 'clipboard-check-outline', 'Resultados')}${modules}</nav>`;
+}
+
+function shell(content, current) {
+  return `<header class="topbar">
+      <button class="btn icon menu-button" data-action="menu" aria-label="Abrir menú">${icon('menu')}</button>
+      <a class="brand" href="#/inicio">${icon('water')}<span>h2o-lab</span></a>
+      <label class="search">${icon('magnify')}<input id="search" type="search" placeholder="Buscar en esta vista" value="${esc(searchText)}" aria-label="Buscar"></label>
+      <div class="user">${themeButton()}
+        <div><span>${USER_NAMES[state.role]}</span><small>${ROLES[state.role]}</small></div>
+        <a class="btn icon" href="#/ingreso" aria-label="Cerrar sesión" title="Cerrar sesión">${icon('logout')}</a></div>
+    </header>${navigation(current)}<main><div class="page">${content}</div></main>
+    <footer class="status"><span class="ok">${icon('check-circle-outline')}Servidor conectado</span>
+      <span class="server">${esc(state.server)}</span>
+      <label><span class="proto-word">Prototipo:</span> ver como <select id="role">${ROLES.map((r, i) => `<option value="${i}" ${i === state.role ? 'selected' : ''}>${r}</option>`).join('')}</select></label></footer>`;
+}
+
+function render() {
+  const [name, arg] = route();
+  if (!name || name === 'ingreso') app.innerHTML = loginScreen();
+  else if (name === 'ajustes') app.innerHTML = settingsScreen();
+  else app.innerHTML = shell(screenFor([name, arg]), name);
+  const form = app.querySelector('[data-form="result"]');
+  if (form) bindResultForm(form);
+}
+
+/* ---------- Acciones ---------- */
+function certificate(sample) {
+  const result = sampleResult(sample);
+  openDialog({
+    title: 'Vista previa del informe',
+    body: `<div class="certificate"><h2>Informe de resultado, muestra #${sample.id}</h2><p>${esc(sample.cliente)}, documento ${sample.documento}</p>
+      <p>${esc(sample.punto)}, ${sample.municipio}, ${sample.departamento}</p><p>IRCA ${formatNumber(result.irca)} %</p>${levelChip(result.level)}${verdict(result)}
+      <p class="hint">Calculado según la Resolución 2115 de 2007.</p></div>`,
+    confirm: 'Descargar PDF',
+    onConfirm: () => toast('En la aplicación se descargará el PDF. Aquí es solo una vista previa.', 'information-outline'),
+  });
+}
+
+const moduleName = () => route()[0];
+const ACTIONS = {
+  theme: () => { toggleTheme(); render(); },
+  menu: () => app.querySelector('nav').classList.toggle('open'),
+  filter: id => go(`muestras/${id}`),
+  'clear-search': () => { searchText = ''; go('muestras/todas'); },
+  'delete-sample': id => confirmDeleteSample(findSample(id), render),
+  'delete-result': id => confirmDeleteResult(findSample(id), () => go('muestras/pendientes')),
+  certificate: id => certificate(findSample(id)),
+  export: () => toast('En la aplicación se descargará Resultados.xlsx con la lista visible.', 'information-outline'),
+  'new-record': () => editRecord(moduleName(), undefined, render),
+  'edit-record': id => editRecord(moduleName(), Number(id), render),
+  'delete-record': id => deleteRecord(moduleName(), Number(id), render),
+};
+
+const FORMS = {
+  login: () => go('inicio'),
+  settings: form => { state.server = form.elements.server.value; go('ingreso'); toast('Ajustes guardados'); },
+  sample: form => {
+    const data = Object.fromEntries(new FormData(form));
+    const sample = findSample(form.dataset.id);
+    if (sample) Object.assign(sample, data);
+    else state.samples.unshift({ ...data, id: state.samples[0].id + 1, values: null });
+    go('muestras/pendientes');
+    toast(sample ? 'Muestra actualizada' : 'Muestra guardada');
+  },
+  result: form => {
+    const sample = findSample(form.dataset.id);
+    if (!saveResult(sample, form)) return;
+    go(`detalle/${sample.id}`);
+    toast('Resultado guardado');
+  },
+};
+
+app.addEventListener('click', event => {
+  const target = event.target.closest('[data-action]');
+  if (target) ACTIONS[target.dataset.action](target.dataset.id);
+});
+app.addEventListener('submit', event => {
+  event.preventDefault();
+  FORMS[event.target.dataset.form](event.target);
+});
+app.addEventListener('change', event => {
+  const { id, value, form } = event.target;
+  if (id === 'role') { state.role = Number(value); render(); }
+  if (id === 'departamento') form.elements.municipio.innerHTML = PLACES[value].map(m => `<option>${m}</option>`).join('');
+  if (id === 'documento') {
+    const client = state.modules.clientes.find(c => c.documento === value.trim());
+    if (client) form.elements.cliente.value = client.nombre;
+  }
+});
+app.addEventListener('input', event => {
+  if (event.target.id !== 'search') return;
+  searchText = event.target.value;
+  if (['muestras', 'resultados', ...ADMIN_SCREENS].includes(route()[0])) showSearch();
+  else location.hash = '/muestras/todas';
+});
+/** Redibuja sin perder el cursor del buscador. */
+function showSearch() {
+  render();
+  const box = document.getElementById('search');
+  box.focus();
+  box.setSelectionRange(box.value.length, box.value.length);
+}
+addEventListener('hashchange', () => {
+  const isTyping = document.activeElement?.id === 'search';
+  if (isTyping) showSearch();
+  else { searchText = ''; render(); }
+  app.querySelector('main')?.scrollTo(0, 0);
+});
+render();
+</script>
+</body>
+</html>
