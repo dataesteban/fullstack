@@ -130,6 +130,29 @@ En el ingreso, **Ajustes del servidor** define la dirección:
 La conexión es HTTP sin cifrar: use solo una red de confianza. Detalles del modo sin conexión en
 [`mobile/README.md`](mobile/README.md).
 
+#### Conectar un teléfono por Wi-Fi
+
+1. Teléfono y PC en la misma red. La IP del PC sale con `ipconfig` (adaptador Wi-Fi); puede cambiar de un día a otro.
+2. En la carpeta del proyecto: `php artisan serve --host=0.0.0.0`.
+3. Permitir el puerto en el firewall, en PowerShell **como administrador** (una sola vez):
+
+   ```powershell
+   New-NetFirewallRule -DisplayName "H2O-LAB prueba movil" -Direction Inbound -Protocol TCP -LocalPort 8000 -RemoteAddress LocalSubnet -Action Allow -Profile Any
+   ```
+
+4. Abrir `http://IP-del-PC:8000` en el navegador del teléfono. Si sale el ingreso, la red está bien.
+5. Escribir esa misma dirección en **Ajustes del servidor** y tocar **Probar conexión**.
+
+| Si no conecta | Qué revisar |
+|---|---|
+| El servidor arranca, pero el teléfono no llega | El firewall: Windows bloquea las conexiones entrantes si la red es pública (paso 3) |
+| Se escribió `0.0.0.0` o `127.0.0.1` en el teléfono | Usar la IP del PC; esas direcciones apuntan al propio teléfono |
+| Antes funcionaba | La IP del PC cambió: volver a mirarla con `ipconfig` |
+| Nada de lo anterior | Datos móviles encendidos, red de invitados o un módem que aísla los equipos: conectar por USB con `adb reverse` |
+
+Usarlo solo en una red de confianza: el servidor queda visible para los equipos de esa red y el tráfico va sin cifrar. Al terminar:
+`Remove-NetFirewallRule -DisplayName "H2O-LAB prueba movil"` (como administrador).
+
 ## Pruebas
 
 ```powershell
