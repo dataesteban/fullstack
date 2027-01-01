@@ -5,15 +5,18 @@ package.domain = org.h2olab
 
 source.dir = .
 source.include_exts = py,png,jpg,kv,atlas
+source.exclude_dirs = tests,__pycache__
 
-version = 1.0
+version = 2.0
 
-requirements = python3,kivy==2.2.1,kivymd==1.1.1,pymysql,bcrypt,pillow
+requirements = python3,kivy==2.2.1,kivymd==1.1.1,plyer,pillow
 
 orientation = portrait
 fullscreen = 0
 
-android.permissions = INTERNET
+android.permissions = INTERNET,ACCESS_FINE_LOCATION,ACCESS_COARSE_LOCATION
+# La copia de seguridad del sistema no se lleva el token
+android.allow_backup = False
 
 android.api = 33
 android.minapi = 21
