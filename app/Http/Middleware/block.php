@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Presenters\Notice;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -27,6 +28,11 @@ class block
             // invalidamos su sesión
             $request->session()->invalidate();
         
+            // Las peticiones por detrás seguirían la redirección y la tomarían por un éxito
+            if ($request->ajax() || $request->expectsJson()) {
+                return response()->json(['error' => Notice::SESSION], 401);
+            }
+
             // redireccionamos a donde queremos
             return redirect()->route('login');
         }

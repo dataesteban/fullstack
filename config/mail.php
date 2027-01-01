@@ -41,6 +41,8 @@ return [
             'encryption' => env('MAIL_ENCRYPTION', 'tls'),
             'username' => env('MAIL_USERNAME'),
             'password' => env('MAIL_PASSWORD'),
+            // Segundos: un servidor de correo que no responde no debe dejar la pantalla esperando
+            'timeout' => 20,
         ],
 
         'ses' => [
@@ -74,8 +76,9 @@ return [
     */
 
     'from' => [
-        'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
-        'name' => env('MAIL_FROM_NAME', 'Example'),
+        // El respaldo es el remitente con el que el envío ya funcionaba
+        'address' => env('MAIL_FROM_ADDRESS') ?: 'h2olab@educandobien.com',
+        'name' => env('MAIL_FROM_NAME') ?: 'Lab',
     ],
 
     /*

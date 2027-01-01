@@ -2,109 +2,62 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Presenters\Notice;
+use App\Http\Requests\ClientRequest;
+use App\Http\Requests\RecordRequest;
+use App\Http\Requests\WebSearchRequest;
+use App\Services\ClientService;
 use App\usuario_clienteModel;
-
-
 
 class usuario_clienteController extends Controller
 {
-    public function index(){
+    public function index()
+    {
+        return view('paginas.v_usuario_cliente');
+    }
 
-      
-        return view("paginas.v_usuario_cliente");
-    
+    public function show($idCliente)
+    {
+        return view('paginas.editarUsuario_cliente', ['record' => usuario_clienteModel::findOrFail($idCliente)]);
+    }
+
+    public function store(ClientRequest $request, ClientService $clients)
+    {
+        $clients->save(new usuario_clienteModel(), $request->validated());
+
+        return $this->finish('/usuario_cliente', Notice::SAVED);
+    }
+
+    public function update($idCliente, ClientRequest $request, ClientService $clients)
+    {
+        $clients->save(usuario_clienteModel::findOrFail($idCliente), $request->validated());
+
+        return $this->finish('/usuario_cliente', Notice::SAVED);
+    }
+
+    public function destroy($idCliente, RecordRequest $request, ClientService $clients)
+    {
+        $clients->delete(usuario_clienteModel::findOrFail($idCliente));
+
+        return response()->json(['success' => true]);
+    }
+
+    public function buscarPorDocumento($documento)
+    {
+        $client = usuario_clienteModel::where('documento', $documento)->first();
+
+        return response()->json(['NombreCompleto' => $client->NombreCompleto ?? '']);
+    }
+
+    public function buscarUsuario($textoUsuario, WebSearchRequest $request)
+    {
+        if (! $request->ajax()) {
+            return null;
         }
-        public function show($idCliente){
-            $usuario_cliente = usuario_clienteModel::where('idCliente', $idCliente)->get();
-            $cantidad = count($usuario_cliente);
-            if(count($usuario_cliente)!=0){
-                
-
-                $Tipo_genero = array(
-                    
-                    'M', 'F'
-                );
-
-
-                return view("paginas.editarUsuario_cliente", array(
-                    "usuario_cliente"   =>  $usuario_cliente,
-                    "Tipos_genero"      =>  $Tipo_genero,
-                    
-
-                ));
-            }else{
-                return view("paginas.editarUsuario_cliente", array("estatus"=>404));
-            }
-        }
-        
-        public function update($idCliente, Request $request){
-
-            $datos = array(
-
-                "documento"         => $request->input("documento"),
-                "NombreCompleto"    => $request->input("NombreCompleto"),
-                "Genero"            => $request->input("Genero"),
-                "Correo"            => $request->input("Correo"),
-                "Telefono"          => $request->input("Telefono"),
-                
-            );
-
-            if(!empty($datos)){
-
-                $usuario_cliente = usuario_clienteModel::where('idCliente', $idCliente)->update($datos);
-                return redirect("/usuario_cliente");
-            }
-        }
-        
-
-        public function destroy($idCliente){
-            return $users = usuario_clienteModel::where("idCliente", $idCliente)->delete();
+        if ($textoUsuario === '-') {
+            return usuario_clienteModel::orderBy('idCliente', 'DESC')->get();
         }
 
-        public function store(Request $request){
-
-            $datos = array(
-                "documento"         => $request->input("documento"),
-                "NombreCompleto"    => $request->input("NombreCompleto"),
-                "Genero"            => $request->input("Genero"),
-                "Correo"            => $request->input("Correo"),
-                "Telefono"          => $request->input("Telefono"),
-            );
-
-            if(!empty($datos)){
-
-                $usuario_cliente = usuario_clienteModel::insert($datos);
-
-                return redirect("/usuario_cliente");
-            }
-        }
-
-        public function buscarPorDocumento($documento){
-            $cliente = usuario_clienteModel::where('documento', $documento)->first();
-            if($cliente){
-                return response()->json(['NombreCompleto' => $cliente->NombreCompleto]);
-            }
-            return response()->json(['NombreCompleto' => '']);
-        }
-
-        public function buscarUsuario($textoUsuario, Request $request){
-
-            if($request->ajax()){
-    
-            if($textoUsuario === '-'){
-                $usuario_cliente = usuario_clienteModel::orderBy('idCliente', 'DESC')->get();;
-                
-                
-                return $usuario_cliente;
-            }else{
-    
-                $usuario_cliente=usuario_clienteModel::where('documento', 'LIKE', '%'.$textoUsuario.'%')
-                ->get();
-    
-                return $usuario_cliente;
-            }
-        }
-}
-    
+        return usuario_clienteModel::where('documento', 'LIKE', '%' . $textoUsuario . '%')->get();
+    }
 }

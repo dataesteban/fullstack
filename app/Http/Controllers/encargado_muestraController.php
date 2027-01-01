@@ -2,100 +2,54 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-
+use App\Presenters\Notice;
 use App\encargado_muestraModel;
+use App\Http\Requests\RecordRequest;
+use App\Http\Requests\SupervisorRequest;
+use App\Http\Requests\WebSearchRequest;
+use App\Services\CatalogService;
 
 class encargado_muestraController extends Controller
 {
-
-	public function index(){
-
-    $encargado_muestra = encargado_muestraModel::all();
-
-    return view("paginas.encargado_muestra_vista", array('encargado_muestra' => $encargado_muestra));
-
+    public function index()
+    {
+        return view('paginas.encargado_muestra_vista');
     }
-    public function show($id_encargado){
 
-        $encargado_muestra = encargado_muestraModel::where('id_encargado', $id_encargado)->get();
-        if(count($encargado_muestra)!=0){
+    public function show($id_encargado)
+    {
+        return view('paginas.editarEncargado_muestra', [
+            'record' => encargado_muestraModel::findOrFail($id_encargado),
+        ]);
+    }
 
-            $Tipo_genero = array(
+    public function store(SupervisorRequest $request, CatalogService $supervisors)
+    {
+        $supervisors->save(new encargado_muestraModel(), $request->validated());
 
-                'M', 'F'
-            );
+        return $this->finish('/encargado_muestra', Notice::SAVED);
+    }
 
-            $Tipo_cargo = array(
+    public function update($id_encargado, SupervisorRequest $request, CatalogService $supervisors)
+    {
+        $supervisors->save(encargado_muestraModel::findOrFail($id_encargado), $request->validated());
 
-                'aprendiz', 'instructor'
-            );
-            
+        return $this->finish('/encargado_muestra', Notice::SAVED);
+    }
 
-            return view("paginas.editarEncargado_muestra", array(
-                
-                "encargado_muestra" => $encargado_muestra,
-                "Tipos"             => $Tipo_genero,
-                "Tipos_cargo"      =>  $Tipo_cargo
-                
-                ));
+    public function destroy($id_encargado, RecordRequest $request, CatalogService $supervisors)
+    {
+        $supervisors->delete(encargado_muestraModel::findOrFail($id_encargado));
 
-        }else{
-            return view("paginas.editarEncargado_muestra", array(
-                
-                "estatus"=>404)
-            );
+        return response()->json(['success' => true]);
+    }
+
+    public function buscarEncargado($textoEncargado, WebSearchRequest $request)
+    {
+        if ($textoEncargado === '-') {
+            return encargado_muestraModel::all();
         }
 
+        return encargado_muestraModel::where('Nombre_completo', 'LIKE', '%' . $textoEncargado . '%')->get();
     }
-    public function update($id_encargado, Request $request){
-        $datos = array(
-            "Nombre_completo" => $request->input("Nombre_completo"),
-            "Cargo"           => $request->input("Cargo"),
-            "Genero"          => $request->input("Genero"),
-            "Correo"          => $request->input("Correo"),
-            "Telefono"        => $request->input("Telefono")
-        );
-        if(!empty($datos)){
-            $encargado_muestra = encargado_muestraModel::where('id_encargado', $id_encargado)->update($datos);
-            return redirect("/encargado_muestra");
-        }
-    }
-    public function store(Request $request){
-        $datos = array(
-            "Nombre_completo" => $request->input("Nombre_completo"),
-            "Cargo"           => $request->input("Cargo"),
-            "Genero"          => $request->input("Genero"),
-            "Correo"          => $request->input("Correo"),
-            "Telefono"        => $request->input("Telefono")
-        );
-        if(!empty($datos)){
-            $encargado_muestra = encargado_muestraModel::insert($datos);
-            return redirect("/encargado_muestra");
-        }
-
-
-    }
-    public function destroy($id_encargado, Request $request){
-        return $encargado_muestra = encargado_muestraModel::where('id_encargado', $id_encargado)->delete();
-    }
-
-    public function buscarEncargado($textoEncargado, Request $request){
-
-        if($textoEncargado === '-'){
-            $encargado_muestra = encargado_muestraModel::all();
-            
-            return $encargado_muestra;
-        }else{
-
-            $encargado_muestra=encargado_muestraModel::where('Nombre_completo', 'LIKE', '%'.$textoEncargado.'%')->get();
-
-            return $encargado_muestra;
-        }
-
-       
-
-    }
-
-
 }

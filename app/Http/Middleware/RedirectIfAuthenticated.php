@@ -19,7 +19,10 @@ class RedirectIfAuthenticated
     public function handle($request, Closure $next, $guard = null)
     {
         if (Auth::guard($guard)->check()) {
-            return redirect(RouteServiceProvider::HOME);
+            // El ingreso enviado por detrás con la sesión ya abierta (otra pestaña) recibe a dónde ir
+            return $request->expectsJson()
+                ? response()->json(['redirect' => url(RouteServiceProvider::HOME)])
+                : redirect(RouteServiceProvider::HOME);
         }
 
         return $next($request);

@@ -1,74 +1,26 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container">
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="card">
-               
-                <div class="card-header text-center">{{ __('INICIAR SESION') }}</div>
-
-                <div class="card-body">
-                    <form method="POST" action="{{ route('login') }}">
-                        @csrf
-
-                        <div class="form-group row">
-                            <label for="email" class="col-md-4 col-form-label text-md-right">{{ __('CORREO ELECTRONICO') }}</label>
-
-                            <div class="col-md-6">
-                                <input id="email" type="email" class="form-control @error('email') is-invalid @enderror" name="email" value="{{ old('email') }}" required autocomplete="email" autofocus>
-
-                                @error('email')
-                                <span class="invalid-feedback" role="alert">
-                                    <strong>{{ $message }}</strong>
-                                </span>
-                                @enderror
-                            </div>
-                        </div>
-
-                        <div class="form-group row">
-                            <label for="password" class="col-md-4 col-form-label text-md-right">{{ __('CONTRASEÑA') }}</label>
-
-                            <div class="col-md-6">
-                                <input id="password" type="password" class="form-control @error('password') is-invalid @enderror" name="password" required autocomplete="current-password">
-
-                                @error('password')
-                                <span class="invalid-feedback" role="alert">
-                                    <strong>{{ $message }}</strong>
-                                </span>
-                                @enderror
-                            </div>
-                        </div>
-
-                        <div class="form-group row">
-                            <div class="col-md-6 offset-md-4">
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" name="remember" id="remember" {{ old('remember') ? 'checked' : '' }}>
-
-                                    <label class="form-check-label" for="remember">
-                                        {{ __('Remember Me') }}
-                                    </label>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="form-group row mb-0 text-center">
-                            <div class="col-md-6 offset-md-4">
-                                <button type="submit" class="btn btn-primary">
-                                    {{ __('Login') }}
-                                </button>
-
-                               <!-- @if (Route::has('password.request'))
-                                <a class="btn btn-link" href="{{ route('password.request') }}">
-                                    {{ __('Forgot Your Password?') }}
-                                </a>
-                                @endif-->
-                            </div>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
+<form class="panel" method="POST" action="{{ route('login') }}" data-async data-after="{{ url('/home') }}">
+    @csrf
+    <div class="login-bar">
+        <p class="logo"><i class="i i-water" aria-hidden="true"></i>h2o-lab</p>
+        <button type="button" class="btn icon" data-theme-toggle aria-label="Cambiar tema" title="Cambiar tema"><i class="i i-weather-night" aria-hidden="true"></i></button>
     </div>
-</div>
+    <h1 class="sr-only">Iniciar sesión</h1>
+    <p class="muted">Laboratorio de calidad del agua</p>
+    <div class="field">
+        <label for="email">Correo</label>
+        <input id="email" type="email" name="email" value="{{ is_string(old('email')) ? old('email') : '' }}" required autocomplete="username" autofocus @error('email') aria-invalid="true" @enderror>
+        @include('paginas.partials.field-error', ['field' => 'email'])
+    </div>
+    <div class="field">
+        <label for="password">Contraseña</label>
+        <input id="password" type="password" name="password" required autocomplete="current-password" @error('password') aria-invalid="true" @enderror>
+        @include('paginas.partials.field-error', ['field' => 'password'])
+    </div>
+    <label class="check"><input type="checkbox" name="remember" @if (old('remember')) checked @endif> Mantener la sesión iniciada</label>
+    <button type="submit" class="btn primary block">Iniciar sesión</button>
+    <p class="hint">¿Olvidó su contraseña? Pida a un administrador que la cambie.</p>
+</form>
 @endsection

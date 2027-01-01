@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class muestrasModel extends Model
 {
+    protected $primaryKey = 'id_muestra';
     protected $table = 'muestra';
 
     public function departamento(){

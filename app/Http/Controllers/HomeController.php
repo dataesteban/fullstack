@@ -2,27 +2,26 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Services\SampleOverview;
 
+/** Tablero de muestras por estado. */
 class HomeController extends Controller
 {
-    /**
-     * Create a new controller instance.
-     *
-     * @return void
-     */
-    public function __construct()
-    {
-        $this->middleware('auth');
-    }
+    private const RECENT_LIMIT = 4;
+    private const PENDING_LIMIT = 8;
 
-    /**
-     * Show the application dashboard.
-     *
-     * @return \Illuminate\Contracts\Support\Renderable
-     */
-    public function index()
+    public function index(SampleOverview $overview)
     {
-        return view('home');
+        $samples = $overview->findAll();
+        $pending = $overview->filterByState($samples, SampleOverview::PENDING);
+        $unsuitable = $overview->filterByState($samples, SampleOverview::UNSUITABLE);
+
+        return view('home', [
+            'pendingCount' => $pending->count(),
+            'analyzedCount' => $overview->filterByState($samples, SampleOverview::WITH_RESULT)->count(),
+            'unsuitableCount' => $unsuitable->count(),
+            'oldestPending' => $pending->sortBy('fecha_muestreo')->take(self::PENDING_LIMIT),
+            'recentUnsuitable' => $unsuitable->sortByDesc('fecha_resultado')->take(self::RECENT_LIMIT),
+        ]);
     }
 }

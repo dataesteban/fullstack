@@ -2,121 +2,61 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Presenters\Notice;
+use App\Http\Requests\ParameterRequest;
+use App\Http\Requests\RecordRequest;
+use App\Http\Requests\WebSearchRequest;
 use App\parametroModel;
+use App\Presenters\Format;
+use App\Presenters\ParameterReading;
+use App\Services\ParameterService;
 
 class parametroController extends Controller
 {
-    public function index(){
-
-        $parametros = parametroModel::all();
-
-        return view("paginas.v_parametro", array("parametros"=>$parametros));
+    public function index()
+    {
+        return view('paginas.v_parametro');
     }
 
-    public function show($id_parametro){
-
-        $parametros = parametroModel::where("id_parametro", $id_parametro)->get();
-
-        if(count($parametros)!=0){
-          
-            $Tipo_parametro = array(
-
-                "pH (in situ)",
-                "Conductividad (in situ)",
-                "Cloro residual libre (in situ)",
-                "Turbiedad",
-                "Color aparente",
-                "Coliformes totales",
-                "E-coli",
-                "Conductividad (in situ)"
-            );
-
-            $Tipo_unidad = array(
-
-                "PH",
-                "us/cm",
-                "mg/L",
-                "UNT",
-                "UPC",
-                "UFC/100mL"
-            );
-
-            $Tipo_metodo = array(
-
-                "Electrometrico",
-                "Fotometrico",
-                "Nefelometrico",
-                "Espectrofotometrico",
-                "Filtracion por membrana"
-            );
-
-
-            return view("paginas.editarParametro", array(
-                
-                "parametros"  =>  $parametros,
-                "parametro"   =>  $Tipo_parametro,
-                "unidad"      =>  $Tipo_unidad,
-                "metodo"      =>  $Tipo_metodo
-        
-        ));
-            
-
-        }else{
-
-            return view("paginas.editarParametro", array("estatus"=>404));
-        }
-
+    public function show($id_parametro)
+    {
+        return view('paginas.editarParametro', ['record' => parametroModel::findOrFail($id_parametro)]);
     }
 
-    public function update($id_parametro, Request $request){
-        $datos = array(
-            "Nom_parametro" => $request->input("Nom_parametro"),
-            "Unidad_medida" => $request->input("Unidad_medida"),
-            "metodo"        => $request->input("metodo"),
-            "maximo"        => $request->input("maximo"),
-            "minimo"        => $request->input("minimo")
-            
-        );
-        if(!empty($datos)){
-            $parametros = parametroModel::where('id_parametro', $id_parametro)->update($datos);
-            return redirect("/parametro");
-        }
+    public function store(ParameterRequest $request, ParameterService $parameters)
+    {
+        $parameters->save(new parametroModel(), $request->validated());
+
+        return $this->finish('/parametro', Notice::SAVED);
     }
 
-    public function store(Request $request){
-        $datos = array(
-            "Nom_parametro" => $request->input("Nom_parametro"),
-            "Unidad_medida" => $request->input("Unidad_medida"),
-            "metodo"        => $request->input("metodo"),
-            "maximo"        => $request->input("maximo"),
-            "minimo"        => $request->input("minimo")
-        );
-        if(!empty($datos)){
-            $parametros = parametroModel::insert($datos);
-            return redirect("/parametro");
-        }
+    public function update($id_parametro, ParameterRequest $request, ParameterService $parameters)
+    {
+        $parameters->save(parametroModel::findOrFail($id_parametro), $request->validated());
+
+        return $this->finish('/parametro', Notice::SAVED);
     }
 
-    public function destroy($id_parametro, Request $request){
-        return $parametros = parametroModel::where('id_parametro', $id_parametro)->delete();
+    public function destroy($id_parametro, RecordRequest $request, ParameterService $parameters)
+    {
+        $parameters->delete(parametroModel::findOrFail($id_parametro));
+
+        return response()->json(['success' => true]);
     }
 
-    public function buscarParametro($textoParametro, Request $request){
+    public function buscarParametro($textoParametro, WebSearchRequest $request)
+    {
+        $parameters = $textoParametro === '-'
+            ? parametroModel::all()
+            : parametroModel::where('id_parametro', 'LIKE', '%' . $textoParametro . '%')->get();
 
-        if($textoParametro === '-'){
-            $parametros = parametroModel::all();
-            
-            return $parametros;
-        }else{
+        return $parameters->map(function (parametroModel $parameter) {
+            $reading = new ParameterReading($parameter);
 
-            $parametros=parametroModel::where('id_parametro', 'LIKE', '%'.$textoParametro.'%')->get();
-
-            return $parametros;
-        }
-
-       
-
+            return $parameter->toArray() + [
+                'limite' => $reading->describeLimit(),
+                'puntaje' => $reading->getScore() === null ? 'Sin puntaje' : Format::number($reading->getScore()),
+            ];
+        });
     }
 }
-

@@ -1,83 +1,59 @@
 @extends('layouts.app')
 
+@section('usesVue', 'si')
+
 @section('contentApp')
-<div class="container-fluid">
-    <div class="form-group col-md-4" style="text-align: center;">
-        <h2>Buscar Muestra</h2>
-        <input v-model="textoMuestra" type="serch" class="form-control" v-on:keyup="buscarMuestra()">
+@php
+    $isAdmin = in_array((int) auth()->user()->Tipo_usuario, [0, 1], true);
+    $filters = ['todas' => 'Todas', 'pendientes' => 'Pendientes', 'resultado' => 'Con resultado', 'no-aptas' => 'No aptas'];
+    $state = is_string(request('estado')) && isset($filters[request('estado')]) ? request('estado') : 'todas';
+@endphp
+<div class="page" data-list data-source="{{ url('/buscarMuestra/-') }}" data-delete-url="{{ url('/tomaMuestras') }}" data-key="id_muestra"
+     data-noun="muestra" data-state="{{ $state }}" data-search-fields="id_muestra,documento,NombreCompleto,punto_muestreo,CiuNombre" v-cloak>
+    <div class="page-head">
+        <h1>Muestras</h1>
+        @if ($isAdmin)
+            <a class="btn primary" href="{{ url('/tomaMuestraAgregar') }}"><i class="i i-plus" aria-hidden="true"></i>Registrar muestra</a>
+        @endif
     </div>
-    <div>
-        <img class="fondo" src="{{ asset('img/logo-pro.jpg') }}" style="margin-left:80%; width:160px; margin-top: -100px;">
-    </div>
-
-
-    <div class="row justify-content-center">
-        <div class="col-md-12">
-            <div class="card">
-                <div class="card-header" style="text-align: center;">
-                    <h2><b>Muestras</b></h2>
-                </div>
-
-                <div class="card-body">
-                    @if (session('status'))
-                    <div class="alert alert-success" role="alert">
-                        {{ session('status') }}
-                    </div>
-                    @endif
-
-                    <div class="table-responsive">
-                        <table class="table table-bordered table-hover table-sm" style="text-align: center;">
-                            <thead class="thead-dark">
-                                <tr class="bg-primary">
-                                    <td><b>ID</b></td>
-                                    <td><b>Documento</b></td>
-                                    <td><b>Cliente</b></td>
-                                    <td><b>Tipo muestra</b></td>
-                                    <td><b>Departamento</b></td>
-                                    <td><b>Municipio</b></td>
-                                    <td><b>Acciones</b></td>
-                                </tr>
-                            </thead>
-                            <tbody>
-
-                                <tr v-for="Muestra in tomaMuestra">
-                                    <th scope="row">@{{ Muestra.id_muestra }}</th>
-                                    <td>@{{ Muestra.documento }}</td>
-                                    <td>@{{ Muestra.NombreCompleto }}</td>
-                                    <td>@{{ Muestra.tipo_muestra }}</td>
-                                    <td>@{{ Muestra.DepNombre }}</td>
-                                    <td>@{{ Muestra.CiuNombre }}</td>
-                                    <td>
-                                        <div class="btn-group">
-                                            <a class="btn btn-primary" v-bind:href="'/tomaMuestras/'+Muestra.id_muestra"
-                                               title="Editar muestra" data-toggle="tooltip" data-placement="top">
-                                                <i class="bi bi-pencil-square"></i>
-                                            </a>
-
-                                            <a class="btn btn-success" v-bind:href="'/vistaTomaMuestras/'+Muestra.id_muestra"
-                                               title="Ver detalle de muestra" data-toggle="tooltip" data-placement="top">
-                                                <i class="bi bi-plus-circle"></i>
-                                            </a>
-                                            <br>
-                                            <mostrar-btn v-bind:id_muestra="Muestra.id_muestra" v-bind:es_admin="{{ auth()->user()->Tipo_usuario == 0 || auth()->user()->Tipo_usuario == 1 ? 'true' : 'false' }}"></mostrar-btn>
-
-                                        </div>
-
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                    @if(auth()->user()->Tipo_usuario == 0 || auth()->user()->Tipo_usuario == 1)
-                    <div style="text-align: right; margin-top: 10px;">
-                        <a href="{{ url('/tomaMuestraAgregar') }}" class="btn btn-primary">
-                            <i class="bi bi-plus-circle"></i> Agregar Muestra
-                        </a>
-                    </div>
-                    @endif
-                </div>
-            </div>
+    <div class="toolbar">
+        <div class="seg" role="group" aria-label="Filtrar por estado">
+            @foreach ($filters as $key => $label)
+                <button type="button" :aria-pressed="String(state === '{{ $key }}')" @click="setState('{{ $key }}')">{{ $label }}</button>
+            @endforeach
         </div>
     </div>
+    <section class="panel">
+        <table class="stack" v-if="visibleRows.length">
+            <thead><tr><th>Muestra</th><th>Cliente</th><th>Punto</th><th>Municipio</th><th>Muestreo</th><th>Nivel</th><th><span class="sr-only">Acciones</span></th></tr></thead>
+            <tbody>
+                <tr v-for="row in visibleRows" :key="row.id_muestra">
+                    <td data-label="Muestra"><a :href="'{{ url('/vistaTomaMuestras') }}/' + row.id_muestra">#@{{ row.id_muestra }}</a></td>
+                    <td data-label="Cliente"><span>@{{ row.NombreCompleto || 'Sin cliente' }}<br><small class="muted">@{{ row.documento }}</small></span></td>
+                    <td data-label="Punto">@{{ row.punto_muestreo }}</td>
+                    <td data-label="Municipio">@{{ row.CiuNombre }}</td>
+                    <td data-label="Muestreo">@{{ row.fecha_muestreo.split('-').reverse().join('/') }}</td>
+                    <td data-label="Nivel"><span class="chip" :class="row.nivel.key"><i class="i" :class="'i-' + row.nivel.icon" aria-hidden="true"></i>@{{ row.nivel.label }}</span></td>
+                    <td class="actions">
+                        <a class="btn" v-if="row.tiene_resultado" :href="'{{ url('/resultadoVerMas') }}/' + row.id_muestra"><i class="i i-eye-outline" aria-hidden="true"></i>Ver resultado</a>
+                        <a class="btn" v-else :href="'{{ url('/registro_resultado_muestra') }}/' + row.id_muestra"><i class="i i-clipboard-check-outline" aria-hidden="true"></i>Registrar resultado</a>
+                        <a class="btn icon" :href="'{{ url('/tomaMuestras') }}/' + row.id_muestra" title="Editar" :aria-label="'Editar muestra ' + row.id_muestra"><i class="i i-pencil-outline" aria-hidden="true"></i></a>
+                        @if ($isAdmin)
+                            <button type="button" class="btn icon danger" @click="remove(row, 'la muestra #' + row.id_muestra)" title="Eliminar" :aria-label="'Eliminar muestra ' + row.id_muestra"><i class="i i-trash-can-outline" aria-hidden="true"></i></button>
+                        @endif
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <div class="empty" v-else>
+            <p v-if="status === 'loading'">Cargando…</p>
+            <p v-else-if="status === 'failed'">No se pudo cargar la lista. Recargue la página.</p>
+            <template v-else>
+                <i class="i i-test-tube" aria-hidden="true"></i>
+                <p>No hay muestras que coincidan.</p>
+                <button type="button" class="btn" @click="clearFilters"><i class="i i-filter-remove-outline" aria-hidden="true"></i>Quitar filtros</button>
+            </template>
+        </div>
+    </section>
 </div>
 @endsection

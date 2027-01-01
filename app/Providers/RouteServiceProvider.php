@@ -46,6 +46,8 @@ class RouteServiceProvider extends ServiceProvider
 
         $this->mapWebRoutes();
 
+        $this->mapStatusRoute();
+
         //
     }
 
@@ -70,6 +72,14 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @return void
      */
+    /** Fuera del grupo web: consultar el estado cada 30 s no debe alargar la sesión. */
+    protected function mapStatusRoute()
+    {
+        Route::namespace($this->namespace)->group(function () {
+            Route::get('/estado', 'ServerStatusController@show');
+        });
+    }
+
     protected function mapApiRoutes()
     {
         Route::prefix('api')

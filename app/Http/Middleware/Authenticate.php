@@ -2,6 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Http\SignedInMarker;
+use App\Presenters\Notice;
 use Illuminate\Auth\Middleware\Authenticate as Middleware;
 
 class Authenticate extends Middleware
@@ -15,6 +17,11 @@ class Authenticate extends Middleware
     protected function redirectTo($request)
     {
         if (! $request->expectsJson()) {
+            if (SignedInMarker::exists($request)) {
+                $request->session()->flash('sessionEnded', Notice::SESSION);
+                SignedInMarker::forget();
+            }
+
             return route('login');
         }
     }

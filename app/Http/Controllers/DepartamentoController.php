@@ -26,15 +26,4 @@ class DepartamentoController extends Controller
         return view("paginas.departamento", array("departamentos"=>$departamentos));
     }
 }
-
-    public function show($id_departamento){
-    $tomaMuestras = DepartamentoModel::where("id_departamento", $id_departamento)->get();
-        if (count($tomaMuestras) != 0) {
-            // code...
-            return view("paginas.editarTomaMuestra", array("tomaMuestras"=>$tomaMuestras));
-        }else{
-            return view("paginas.editarTomaMuestra", array("status"=>404));
-        }
-    }
-    
 }
